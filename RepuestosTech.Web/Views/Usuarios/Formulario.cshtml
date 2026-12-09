@@ -1,0 +1,53 @@
+@model UsuarioForm
+@{
+    bool editar = Model.IdUsuario > 0;
+    ViewData["Title"] = editar ? "Editar usuario" : "Nuevo usuario";
+}
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+<div class="card border-0 shadow-sm" style="max-width:560px">
+    <div class="card-body">
+        <form asp-action="@(editar ? "Editar" : "Crear")" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+            <input type="hidden" asp-for="IdUsuario" />
+
+            <div class="mb-3">
+                <label asp-for="Nombres" class="form-label">Nombres</label>
+                <input asp-for="Nombres" class="form-control" />
+                <span asp-validation-for="Nombres" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Correo" class="form-label">Correo</label>
+                <input asp-for="Correo" class="form-control" />
+                <span asp-validation-for="Correo" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Clave" class="form-label">Clave</label>
+                <input asp-for="Clave" type="password" class="form-control" placeholder="@(editar ? "Dejar vacio para no cambiarla" : "")" />
+                <span asp-validation-for="Clave" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Rol" class="form-label">Rol</label>
+                @if (editar)
+                {
+                    <input type="hidden" asp-for="Rol" />
+                    <input class="form-control" value="@Model.Rol" disabled />
+                }
+                else
+                {
+                    <select asp-for="Rol" class="form-select">
+                        <option value="Almacen">Almacen</option>
+                        <option value="Administrador">Administrador</option>
+                    </select>
+                }
+            </div>
+
+            <button type="submit" class="btn btn-primary">Guardar</button>
+            <a asp-action="Index" class="btn btn-light">Cancelar</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

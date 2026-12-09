@@ -1,0 +1,78 @@
+@model List<PedidoResumen>
+@{
+    ViewData["Title"] = "Reporte de pedidos";
+    var paginacion = (Paginacion)ViewBag.Paginacion;
+    string[] estados = { "Pendiente", "Confirmado", "Despachado", "Entregado", "Anulado" };
+}
+<h1 class="h3 mb-3">Reporte de pedidos por fechas</h1>
+
+<form method="get" class="card border-0 shadow-sm mb-3">
+    <div class="card-body row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Desde</label>
+            <input type="date" name="desde" value="@ViewBag.Desde" class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Hasta</label>
+            <input type="date" name="hasta" value="@ViewBag.Hasta" class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Estado</label>
+            <select name="estado" class="form-select">
+                <option value="">Todos</option>
+                @foreach (var e in estados)
+                {
+                    <option value="@e" selected="@(e == ViewBag.Estado)">@e</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary w-100">Generar</button>
+        </div>
+    </div>
+</form>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm tarjeta-dato"><div class="card-body">
+            <div class="text-muted small">Pedidos encontrados</div>
+            <div class="valor">@paginacion.TotalRegistros</div>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm tarjeta-dato" style="border-color:#198754"><div class="card-body">
+            <div class="text-muted small">Monto vendido (sin anulados)</div>
+            <div class="valor">S/ @(((decimal)ViewBag.MontoTotal).ToString("N2"))</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark"><tr><th>N°</th><th>Fecha</th><th>Cliente</th><th>DNI</th><th>Estado</th><th>Entrega</th><th class="text-end">Total</th></tr></thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td><a asp-controller="Pedidos" asp-action="Detalle" asp-route-id="@p.IdPedido">@p.IdPedido</a></td>
+                        <td>@p.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@p.Cliente</td>
+                        <td>@p.Dni</td>
+                        <td><span class="badge estado @Vista.ColorEstado(p.Estado)">@p.Estado</span></td>
+                        <td>@(p.FechaEntrega?.ToString("dd/MM/yyyy") ?? "-")</td>
+                        <td class="text-end text-nowrap">S/ @p.Total.ToString("N2")</td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">No hay pedidos en ese rango.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+        <span class="small text-muted">Pagina @paginacion.Pagina de @Math.Max(paginacion.TotalPaginas, 1)</span>
+        <partial name="_Paginacion" model="paginacion" />
+    </div>
+</div>

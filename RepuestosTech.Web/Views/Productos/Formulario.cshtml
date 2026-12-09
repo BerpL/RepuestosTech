@@ -1,0 +1,101 @@
+@model ProductoForm
+@{
+    bool editar = Model.IdProducto > 0;
+    ViewData["Title"] = editar ? "Editar producto" : "Nuevo producto";
+    var modelos = (List<ModeloEquipo>)ViewBag.Modelos;
+}
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+<form asp-action="@(editar ? "Editar" : "Crear")" method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+    <input type="hidden" asp-for="IdProducto" />
+
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Codigo" class="form-label">Codigo</label>
+                            <input asp-for="Codigo" class="form-control text-uppercase" />
+                            <span asp-validation-for="Codigo" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <label asp-for="Nombre" class="form-label">Nombre</label>
+                            <input asp-for="Nombre" class="form-control" />
+                            <span asp-validation-for="Nombre" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="IdCategoria" class="form-label">Categoria</label>
+                            <select asp-for="IdCategoria" asp-items="ViewBag.Categorias" class="form-select">
+                                <option value="0">-- Seleccione --</option>
+                            </select>
+                            <span asp-validation-for="IdCategoria" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="IdMarca" class="form-label">Marca</label>
+                            <select asp-for="IdMarca" asp-items="ViewBag.Marcas" class="form-select">
+                                <option value="0">-- Seleccione --</option>
+                            </select>
+                            <span asp-validation-for="IdMarca" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label asp-for="Precio" class="form-label">Precio S/</label>
+                            <input asp-for="Precio" class="form-control" step="0.01" />
+                            <span asp-validation-for="Precio" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label asp-for="Stock" class="form-label">Stock</label>
+                            <input asp-for="Stock" class="form-control" />
+                            <span asp-validation-for="Stock" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label asp-for="StockMinimo" class="form-label">Stock minimo</label>
+                            <input asp-for="StockMinimo" class="form-control" />
+                            <span asp-validation-for="StockMinimo" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label asp-for="MesesGarantia" class="form-label">Garantia (meses)</label>
+                            <input asp-for="MesesGarantia" class="form-control" />
+                            <span asp-validation-for="MesesGarantia" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12 mb-1">
+                            <label asp-for="ImagenUrl" class="form-label">URL de imagen (opcional)</label>
+                            <input asp-for="ImagenUrl" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white fw-semibold">Equipos compatibles</div>
+                <div class="card-body" style="max-height:360px; overflow-y:auto">
+                    @foreach (var grupo in modelos.GroupBy(m => m.Marca))
+                    {
+                        <div class="small text-muted fw-semibold mt-2">@grupo.Key</div>
+                        @foreach (var m in grupo)
+                        {
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="Modelos" value="@m.IdModelo" id="mod@(m.IdModelo)"
+                                       @(Model.Modelos.Contains(m.IdModelo) ? "checked" : "") />
+                                <label class="form-check-label" for="mod@(m.IdModelo)">@m.Nombre <span class="text-muted small">(@m.Tipo)</span></label>
+                            </div>
+                        }
+                    }
+                </div>
+                <div class="card-footer bg-white small text-muted">Si no marcas ninguno, se muestra como accesorio universal.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <a asp-action="Index" class="btn btn-light">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

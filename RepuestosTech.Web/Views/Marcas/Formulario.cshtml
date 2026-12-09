@@ -1,0 +1,28 @@
+@model Marca
+@{
+    bool editar = Model.IdMarca > 0;
+    ViewData["Title"] = editar ? "Editar marca" : "Nueva marca";
+}
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+<div class="card border-0 shadow-sm" style="max-width:520px">
+    <div class="card-body">
+        <form asp-action="@(editar ? "Editar" : "Crear")" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+            <input type="hidden" asp-for="IdMarca" />
+
+            <div class="mb-3">
+                <label asp-for="Nombre" class="form-label">Nombre</label>
+                <input asp-for="Nombre" class="form-control" />
+                <span asp-validation-for="Nombre" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Guardar</button>
+            <a asp-action="Index" class="btn btn-light">Cancelar</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

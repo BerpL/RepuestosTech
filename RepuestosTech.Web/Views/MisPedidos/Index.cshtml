@@ -1,0 +1,30 @@
+@model List<PedidoResumen>
+@{
+    ViewData["Title"] = "Mis pedidos";
+}
+<h1 class="h3 mb-3">Mis pedidos</h1>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>N°</th><th>Fecha</th><th class="text-center">Productos</th><th class="text-end">Total</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td>@p.IdPedido</td>
+                        <td>@p.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="text-center">@p.Items</td>
+                        <td class="text-end text-nowrap">S/ @p.Total.ToString("N2")</td>
+                        <td><span class="badge estado @Vista.ColorEstado(p.Estado)">@p.Estado</span></td>
+                        <td class="text-end"><a asp-action="Detalle" asp-route-id="@p.IdPedido" class="btn btn-sm btn-outline-primary">Ver detalle</a></td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">Aun no tienes pedidos. <a asp-controller="Catalogo" asp-action="Index">Ver catalogo</a></td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,36 @@
+@model LoginRequest
+@{
+    ViewData["Title"] = "Iniciar sesion";
+    Layout = "_LayoutCuenta";
+}
+<div class="card border-0 shadow">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">Iniciar sesion</h2>
+
+        <form asp-action="Login" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+            <div class="mb-3">
+                <label asp-for="Correo" class="form-label">Correo</label>
+                <input asp-for="Correo" class="form-control" placeholder="correo@ejemplo.com" autofocus />
+                <span asp-validation-for="Correo" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Clave" class="form-label">Clave</label>
+                <input asp-for="Clave" type="password" class="form-control" />
+                <span asp-validation-for="Clave" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Ingresar</button>
+        </form>
+
+        <hr />
+        <p class="text-center mb-0 small">
+            ¿Eres cliente nuevo? <a asp-action="Registro">Crea tu cuenta</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

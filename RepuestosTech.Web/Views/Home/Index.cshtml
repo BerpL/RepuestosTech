@@ -1,0 +1,93 @@
+@model Dashboard
+@{
+    ViewData["Title"] = "Dashboard";
+    var pendientes = (List<PedidoResumen>)ViewBag.Pendientes;
+    var stockBajo = (List<StockBajo>)ViewBag.StockBajo;
+}
+<h1 class="h3 mb-4">Dashboard</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-xl">
+        <div class="card border-0 shadow-sm tarjeta-dato"><div class="card-body">
+            <div class="text-muted small">Pedidos de hoy</div>
+            <div class="valor">@Model.PedidosHoy</div>
+        </div></div>
+    </div>
+    <div class="col-md-6 col-xl">
+        <div class="card border-0 shadow-sm tarjeta-dato" style="border-color:#ffc107"><div class="card-body">
+            <div class="text-muted small">Pedidos pendientes</div>
+            <div class="valor">@Model.PedidosPendientes</div>
+        </div></div>
+    </div>
+    <div class="col-md-6 col-xl">
+        <div class="card border-0 shadow-sm tarjeta-dato" style="border-color:#6f42c1"><div class="card-body">
+            <div class="text-muted small">Garantias por evaluar</div>
+            <div class="valor">@Model.GarantiasPendientes</div>
+        </div></div>
+    </div>
+    <div class="col-md-6 col-xl">
+        <div class="card border-0 shadow-sm tarjeta-dato" style="border-color:#dc3545"><div class="card-body">
+            <div class="text-muted small">Productos con stock bajo</div>
+            <div class="valor">@Model.ProductosStockBajo</div>
+        </div></div>
+    </div>
+    <div class="col-md-6 col-xl">
+        <div class="card border-0 shadow-sm tarjeta-dato" style="border-color:#198754"><div class="card-body">
+            <div class="text-muted small">Ventas del mes</div>
+            <div class="valor">S/ @Model.VentasMes.ToString("N2")</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Pedidos pendientes de confirmar</span>
+                <a asp-controller="Pedidos" asp-action="Index" asp-route-estado="Pendiente" class="small">Ver todos</a>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light"><tr><th>N°</th><th>Cliente</th><th>Fecha</th><th class="text-end">Total</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var p in pendientes)
+                        {
+                            <tr>
+                                <td>@p.IdPedido</td>
+                                <td>@p.Cliente</td>
+                                <td>@p.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="text-end text-nowrap">S/ @p.Total.ToString("N2")</td>
+                                <td class="text-end"><a asp-controller="Pedidos" asp-action="Detalle" asp-route-id="@p.IdPedido" class="btn btn-sm btn-outline-primary">Ver</a></td>
+                            </tr>
+                        }
+                        @if (pendientes.Count == 0)
+                        {
+                            <tr><td colspan="5" class="text-center text-muted py-3">No hay pedidos pendientes.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Reponer pronto</span>
+                <a asp-controller="Reportes" asp-action="StockBajo" class="small">Ver reporte</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var s in stockBajo)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>@s.Nombre</span>
+                        <span class="badge @(s.Stock == 0 ? "bg-danger" : "bg-warning text-dark")">@s.Stock / @s.StockMinimo</span>
+                    </li>
+                }
+                @if (stockBajo.Count == 0)
+                {
+                    <li class="list-group-item text-muted">Todo el stock esta bien.</li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

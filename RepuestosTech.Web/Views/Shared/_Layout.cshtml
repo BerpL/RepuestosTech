@@ -1,0 +1,106 @@
+@{
+    string rol = Context.Session.GetString("Rol") ?? "";
+    string nombres = Context.Session.GetString("Nombres") ?? "";
+    string controlador = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var carrito = Context.Session.GetObjeto<List<CarritoItem>>("Carrito") ?? new List<CarritoItem>();
+
+    string Activo(params string[] controladores) => controladores.Contains(controlador) ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - RepuestosTech</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="d-flex">
+        <aside class="sidebar bg-dark text-white d-flex flex-column">
+            <div class="p-3 border-bottom border-secondary d-flex align-items-center gap-2">
+                <div class="logo">RT</div>
+                <div>
+                    <div class="fw-bold">RepuestosTech</div>
+                    <div class="small text-white-50">@rol</div>
+                </div>
+            </div>
+
+            <nav class="nav flex-column p-2 flex-grow-1">
+                @if (rol == "Cliente")
+                {
+                    <a class="nav-link @Activo("Catalogo")" asp-controller="Catalogo" asp-action="Index">Catalogo</a>
+                    <a class="nav-link @Activo("Carrito") d-flex justify-content-between" asp-controller="Carrito" asp-action="Index">
+                        Mi carrito
+                        <span id="contadorCarrito" class="badge bg-warning text-dark">@carrito.Sum(c => c.Cantidad)</span>
+                    </a>
+                    <a class="nav-link @Activo("MisPedidos")" asp-controller="MisPedidos" asp-action="Index">Mis pedidos</a>
+                    <a class="nav-link @Activo("MisGarantias")" asp-controller="MisGarantias" asp-action="Index">Mis garantias</a>
+                }
+                else
+                {
+                    <a class="nav-link @Activo("Home")" asp-controller="Home" asp-action="Index">Dashboard</a>
+                    <div class="menu-titulo">Operaciones</div>
+                    <a class="nav-link @Activo("Pedidos")" asp-controller="Pedidos" asp-action="Index">Pedidos</a>
+                    <a class="nav-link @Activo("Garantias")" asp-controller="Garantias" asp-action="Index">Garantias</a>
+
+                    @if (rol == "Administrador")
+                    {
+                        <div class="menu-titulo">Mantenimientos</div>
+                        <a class="nav-link @Activo("Productos")" asp-controller="Productos" asp-action="Index">Productos</a>
+                        <a class="nav-link @Activo("Categorias")" asp-controller="Categorias" asp-action="Index">Categorias</a>
+                        <a class="nav-link @Activo("Marcas")" asp-controller="Marcas" asp-action="Index">Marcas</a>
+                        <a class="nav-link @Activo("Modelos")" asp-controller="Modelos" asp-action="Index">Modelos de equipo</a>
+                        <a class="nav-link @Activo("Usuarios")" asp-controller="Usuarios" asp-action="Index">Usuarios</a>
+                    }
+
+                    <div class="menu-titulo">Reportes</div>
+                    <a class="nav-link" asp-controller="Reportes" asp-action="Pedidos">Pedidos por fechas</a>
+                    <a class="nav-link" asp-controller="Reportes" asp-action="StockBajo">Stock bajo</a>
+                    <a class="nav-link" asp-controller="Reportes" asp-action="Garantias">Garantias por producto</a>
+                }
+            </nav>
+
+            <div class="p-3 border-top border-secondary">
+                <div class="small text-truncate mb-2">@nombres</div>
+                <form asp-controller="Cuenta" asp-action="Salir" method="post">
+                    <button type="submit" class="btn btn-outline-light btn-sm w-100">Cerrar sesion</button>
+                </form>
+            </div>
+        </aside>
+
+        <main class="contenido flex-grow-1 p-4">
+            @if (TempData["Mensaje"] is string mensaje)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @mensaje
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @error
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @RenderBody()
+        </main>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="aviso" class="toast text-bg-dark border-0" role="alert">
+            <div class="d-flex">
+                <div class="toast-body" id="avisoTexto"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

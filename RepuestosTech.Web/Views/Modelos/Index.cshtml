@@ -1,0 +1,43 @@
+@model List<ModeloEquipo>
+@{
+    ViewData["Title"] = "Modelos de equipo";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Modelos de equipo</h1>
+    <a asp-action="Crear" class="btn btn-primary">Nuevo modelo</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <select name="idMarca" class="form-select" asp-items="ViewBag.Marcas" onchange="this.form.submit()">
+            <option value="">Todas las marcas</option>
+        </select>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-dark"><tr><th>Id</th><th>Marca</th><th>Modelo</th><th>Tipo</th><th style="width:200px"></th></tr></thead>
+            <tbody>
+                @foreach (var m in Model)
+                {
+                    <tr>
+                        <td>@m.IdModelo</td>
+                        <td>@m.Marca</td>
+                        <td>@m.Nombre</td>
+                        <td>@m.Tipo</td>
+                        <td class="text-end">
+                            <a asp-action="Editar" asp-route-id="@m.IdModelo" class="btn btn-sm btn-outline-primary">Editar</a>
+                            <form asp-action="Eliminar" asp-route-id="@m.IdModelo" method="post" class="d-inline"
+                                  onsubmit="return confirm('¿Eliminar el modelo @m.NombreCompleto?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-white small text-muted">Total: @Model.Count</div>
+</div>

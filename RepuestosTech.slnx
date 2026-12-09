@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="RepuestosTech.Api/RepuestosTech.Api.csproj" />
+  <Project Path="RepuestosTech.Web/RepuestosTech.Web.csproj" />
+</Solution>

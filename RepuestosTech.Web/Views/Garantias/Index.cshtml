@@ -1,0 +1,113 @@
+@model List<Garantia>
+@{
+    ViewData["Title"] = "Garantias";
+    var paginacion = (Paginacion)ViewBag.Paginacion;
+    string[] estados = { "Pendiente", "Aprobada", "Rechazada" };
+}
+<h1 class="h3 mb-3">Reclamos de garantia</h1>
+
+<ul class="nav nav-pills mb-3">
+    @foreach (var e in estados)
+    {
+        <li class="nav-item"><a class="nav-link @(e == ViewBag.Estado ? "active" : "")" asp-action="Index" asp-route-estado="@e">@e</a></li>
+    }
+    <li class="nav-item"><a class="nav-link @(string.IsNullOrEmpty(ViewBag.Estado) ? "active" : "")" asp-action="Index" asp-route-estado="">Todos</a></li>
+</ul>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-dark"><tr><th>N°</th><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Falla reportada</th><th>Estado</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var g in Model)
+                    {
+                        <tr>
+                            <td>@g.IdGarantia</td>
+                            <td>@g.Fecha.ToString("dd/MM/yyyy")</td>
+                            <td>@g.Cliente</td>
+                            <td>
+                                @g.Producto
+                                <div class="small text-muted">Pedido <a asp-controller="Pedidos" asp-action="Detalle" asp-route-id="@g.IdPedido">@g.IdPedido</a> · stock @g.Stock</div>
+                            </td>
+                            <td class="small">@g.Motivo</td>
+                            <td>
+                                <span class="badge estado @Vista.ColorEstado(g.Estado)">@g.Estado</span>
+                                @if (g.Observacion is not null)
+                                {
+                                    <div class="small text-muted">@g.Observacion</div>
+                                }
+                            </td>
+                            <td class="text-end">
+                                @if (g.Estado == "Pendiente")
+                                {
+                                    <button type="button" class="btn btn-sm btn-outline-primary btn-evaluar"
+                                            data-id="@g.IdGarantia" data-producto="@g.Producto" data-motivo="@g.Motivo" data-stock="@g.Stock">Evaluar</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (Model.Count == 0)
+                    {
+                        <tr><td colspan="7" class="text-center text-muted py-4">No hay reclamos en este estado.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+        <span class="small text-muted">Total: @paginacion.TotalRegistros reclamos</span>
+        <partial name="_Paginacion" model="paginacion" />
+    </div>
+</div>
+
+<div class="modal fade" id="modalEvaluar" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="formEvaluar" asp-action="Evaluar" method="post">
+            <div class="modal-header">
+                <h5 class="modal-title">Evaluar reclamo <span id="evalId"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="fw-semibold" id="evalProducto"></div>
+                <p class="small text-muted" id="evalMotivo"></p>
+
+                <div class="mb-3">
+                    <label class="form-label">Resultado</label>
+                    <select name="Estado" class="form-select">
+                        <option value="Aprobada">Aprobar, se cambia el producto</option>
+                        <option value="Rechazada">Rechazar</option>
+                    </select>
+                    <div class="form-text" id="evalStock"></div>
+                </div>
+                <div>
+                    <label class="form-label">Observacion</label>
+                    <textarea name="Observacion" class="form-control" rows="3" maxlength="300" placeholder="Obligatoria si se rechaza"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar evaluacion</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const formulario = document.getElementById("formEvaluar");
+
+        document.querySelectorAll(".btn-evaluar").forEach(boton => {
+            boton.addEventListener("click", () => {
+                formulario.action = "/Garantias/Evaluar/" + boton.dataset.id;
+                document.getElementById("evalId").textContent = "N° " + boton.dataset.id;
+                document.getElementById("evalProducto").textContent = boton.dataset.producto;
+                document.getElementById("evalMotivo").textContent = boton.dataset.motivo;
+                document.getElementById("evalStock").textContent = "Si se aprueba se descuenta 1 del stock (quedan " + boton.dataset.stock + ").";
+                formulario.reset();
+
+                bootstrap.Modal.getOrCreateInstance(document.getElementById("modalEvaluar")).show();
+            });
+        });
+    </script>
+}

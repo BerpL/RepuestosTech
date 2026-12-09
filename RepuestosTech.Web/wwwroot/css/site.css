@@ -1,0 +1,22 @@
+html { font-size: 15px; }
+body { background: #f4f6f9; }
+
+.sidebar { width: 240px; min-height: 100vh; position: sticky; top: 0; height: 100vh; }
+.sidebar .nav-link { color: rgba(255,255,255,.75); border-radius: .375rem; padding: .45rem .75rem; }
+.sidebar .nav-link:hover { color: #fff; background: rgba(255,255,255,.08); }
+.sidebar .nav-link.active { color: #fff; background: #0d6efd; }
+.menu-titulo { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,.4); padding: .9rem .75rem .25rem; }
+.contenido { min-width: 0; }
+
+.logo, .logo-grande { background: #0d6efd; color: #fff; font-weight: 700; border-radius: .5rem; display: inline-flex; align-items: center; justify-content: center; }
+.logo { width: 38px; height: 38px; }
+.logo-grande { width: 64px; height: 64px; font-size: 1.6rem; }
+.fondo-cuenta { background: linear-gradient(135deg, #1e2a3a, #0d6efd); min-height: 100vh; }
+
+.tarjeta-dato { border-left: 4px solid #0d6efd; }
+.tarjeta-dato .valor { font-size: 1.8rem; font-weight: 700; }
+
+.producto-imagen { height: 120px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; border-radius: .375rem .375rem 0 0; }
+.producto-imagen img { max-height: 110px; max-width: 100%; }
+
+.estado { font-size: .8rem; }

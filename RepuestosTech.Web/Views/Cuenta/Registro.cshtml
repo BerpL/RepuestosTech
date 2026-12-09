@@ -1,0 +1,56 @@
+@model RegistroClienteRequest
+@{
+    ViewData["Title"] = "Crear cuenta";
+    Layout = "_LayoutCuenta";
+}
+<div class="card border-0 shadow">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">Crear cuenta de cliente</h2>
+
+        <form asp-action="Registro" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+            <div class="mb-3">
+                <label asp-for="Nombres" class="form-label">Nombres y apellidos</label>
+                <input asp-for="Nombres" class="form-control" />
+                <span asp-validation-for="Nombres" class="text-danger small"></span>
+            </div>
+            <div class="row">
+                <div class="col-6 mb-3">
+                    <label asp-for="Dni" class="form-label">DNI</label>
+                    <input asp-for="Dni" class="form-control" maxlength="8" />
+                    <span asp-validation-for="Dni" class="text-danger small"></span>
+                </div>
+                <div class="col-6 mb-3">
+                    <label asp-for="Telefono" class="form-label">Telefono</label>
+                    <input asp-for="Telefono" class="form-control" maxlength="9" />
+                    <span asp-validation-for="Telefono" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Direccion" class="form-label">Direccion de envio</label>
+                <input asp-for="Direccion" class="form-control" />
+                <span asp-validation-for="Direccion" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Correo" class="form-label">Correo</label>
+                <input asp-for="Correo" class="form-control" />
+                <span asp-validation-for="Correo" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Clave" class="form-label">Clave</label>
+                <input asp-for="Clave" type="password" class="form-control" />
+                <span asp-validation-for="Clave" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Crear cuenta</button>
+        </form>
+
+        <hr />
+        <p class="text-center mb-0 small">¿Ya tienes cuenta? <a asp-action="Login">Inicia sesion</a></p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,66 @@
+@model List<PedidoResumen>
+@{
+    ViewData["Title"] = "Pedidos";
+    var paginacion = (Paginacion)ViewBag.Paginacion;
+    string[] estados = { "Pendiente", "Confirmado", "Despachado", "Entregado", "Anulado" };
+}
+<h1 class="h3 mb-3">Pedidos</h1>
+
+<form method="get" class="card border-0 shadow-sm mb-3">
+    <div class="card-body row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Estado</label>
+            <select name="estado" class="form-select">
+                <option value="">Todos</option>
+                @foreach (var e in estados)
+                {
+                    <option value="@e" selected="@(e == ViewBag.Estado)">@e</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Desde</label>
+            <input type="date" name="desde" value="@ViewBag.Desde" class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Hasta</label>
+            <input type="date" name="hasta" value="@ViewBag.Hasta" class="form-control" />
+        </div>
+        <div class="col-md-3 d-flex gap-1">
+            <button type="submit" class="btn btn-primary flex-grow-1">Filtrar</button>
+            <a asp-action="Index" class="btn btn-light">Limpiar</a>
+        </div>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark"><tr><th>N°</th><th>Fecha</th><th>Cliente</th><th>DNI</th><th class="text-end">Total</th><th>Estado</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        <tr>
+                            <td>@p.IdPedido</td>
+                            <td>@p.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@p.Cliente</td>
+                            <td>@p.Dni</td>
+                            <td class="text-end text-nowrap">S/ @p.Total.ToString("N2")</td>
+                            <td><span class="badge estado @Vista.ColorEstado(p.Estado)">@p.Estado</span></td>
+                            <td class="text-end"><a asp-action="Detalle" asp-route-id="@p.IdPedido" class="btn btn-sm btn-outline-primary">Gestionar</a></td>
+                        </tr>
+                    }
+                    @if (Model.Count == 0)
+                    {
+                        <tr><td colspan="7" class="text-center text-muted py-4">No hay pedidos con esos filtros.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+        <span class="small text-muted">Total: @paginacion.TotalRegistros pedidos</span>
+        <partial name="_Paginacion" model="paginacion" />
+    </div>
+</div>

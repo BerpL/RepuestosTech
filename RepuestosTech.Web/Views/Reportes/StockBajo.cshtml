@@ -1,0 +1,41 @@
+@model List<StockBajo>
+@{
+    ViewData["Title"] = "Stock bajo";
+}
+<h1 class="h3 mb-1">Productos con stock bajo</h1>
+<p class="text-muted">Productos que estan en su stock minimo o por debajo, para pedir al proveedor.</p>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <select name="idCategoria" class="form-select" asp-items="ViewBag.Categorias" onchange="this.form.submit()">
+            <option value="">Todas las categorias</option>
+        </select>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <table class="table align-middle mb-0">
+            <thead class="table-dark"><tr><th>Codigo</th><th>Producto</th><th>Categoria</th><th>Marca</th><th class="text-center">Stock</th><th class="text-center">Minimo</th><th class="text-center">Faltan</th></tr></thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr class="@(s.Stock == 0 ? "table-danger" : "")">
+                        <td><code>@s.Codigo</code></td>
+                        <td>@s.Nombre</td>
+                        <td>@s.Categoria</td>
+                        <td>@s.Marca</td>
+                        <td class="text-center fw-bold">@s.Stock</td>
+                        <td class="text-center">@s.StockMinimo</td>
+                        <td class="text-center">@s.Faltante</td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">Ningun producto tiene stock bajo.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-white small text-muted">Total: @Model.Count productos · @Model.Sum(s => s.Faltante) unidades por reponer</div>
+</div>

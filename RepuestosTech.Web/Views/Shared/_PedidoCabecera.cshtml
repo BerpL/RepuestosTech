@@ -1,0 +1,37 @@
+@model Pedido
+@{
+    string[] pasos = { "Pendiente", "Confirmado", "Despachado", "Entregado" };
+    int actual = Array.IndexOf(pasos, Model.Estado);
+}
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+            <div>
+                <h1 class="h4 mb-1">Pedido N° @Model.IdPedido</h1>
+                <div class="text-muted small">@Model.Fecha.ToString("dd/MM/yyyy HH:mm") · @Model.Cliente · DNI @Model.Dni</div>
+                <div class="small">Envio a: @Model.DireccionEnvio</div>
+                @if (Model.FechaEntrega is DateTime entrega)
+                {
+                    <div class="small">Entregado el @entrega.ToString("dd/MM/yyyy HH:mm")</div>
+                }
+            </div>
+            <div class="text-end">
+                <span class="badge fs-6 @Vista.ColorEstado(Model.Estado)">@Model.Estado</span>
+                <div class="fs-4 fw-bold mt-1">S/ @Model.Total.ToString("N2")</div>
+            </div>
+        </div>
+
+        @if (Model.Estado != "Anulado")
+        {
+            <div class="progress mt-3" style="height:6px">
+                <div class="progress-bar bg-success" style="width:@(Math.Max(actual * 100 / 3, 3))%"></div>
+            </div>
+            <div class="d-flex justify-content-between small mt-1">
+                @for (int i = 0; i < pasos.Length; i++)
+                {
+                    <span class="@(i <= actual ? "fw-semibold" : "text-muted")">@pasos[i]</span>
+                }
+            </div>
+        }
+    </div>
+</div>

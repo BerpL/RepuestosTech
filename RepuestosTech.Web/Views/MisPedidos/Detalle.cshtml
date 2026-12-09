@@ -1,0 +1,57 @@
+@model Pedido
+@{
+    ViewData["Title"] = "Pedido " + Model.IdPedido;
+}
+<a asp-action="Index" class="small">Volver a mis pedidos</a>
+
+<div class="mt-2">
+    <partial name="_PedidoCabecera" model="Model" />
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body p-0">
+        <table class="table align-middle mb-0">
+            <thead class="table-light"><tr><th>Producto</th><th class="text-center">Cant.</th><th class="text-end">Precio</th><th class="text-end">Subtotal</th><th>Garantia</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var d in Model.Detalle)
+                {
+                    bool vigente = d.GarantiaHasta is DateTime hasta && hasta >= DateTime.Today;
+                    <tr>
+                        <td>@d.Producto <div class="small text-muted"><code>@d.Codigo</code></div></td>
+                        <td class="text-center">@d.Cantidad</td>
+                        <td class="text-end text-nowrap">S/ @d.PrecioUnitario.ToString("N2")</td>
+                        <td class="text-end text-nowrap">S/ @d.Subtotal.ToString("N2")</td>
+                        <td class="small">
+                            @if (d.GarantiaHasta is DateTime fin)
+                            {
+                                <span class="@(vigente ? "text-success" : "text-muted")">hasta @fin.ToString("dd/MM/yyyy")</span>
+                            }
+                            else if (d.MesesGarantia == 0)
+                            {
+                                <span class="text-muted">sin garantia</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">@d.MesesGarantia meses desde la entrega</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (Model.Estado == "Entregado" && vigente)
+                            {
+                                <a asp-controller="MisGarantias" asp-action="Crear" asp-route-idPedido="@Model.IdPedido" asp-route-idProducto="@d.IdProducto"
+                                   class="btn btn-sm btn-outline-warning">Reclamar garantia</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (Model.Estado == "Pendiente")
+{
+    <form asp-action="Anular" asp-route-id="@Model.IdPedido" method="post" onsubmit="return confirm('¿Seguro que quieres anular el pedido?')">
+        <button type="submit" class="btn btn-outline-danger">Anular pedido</button>
+    </form>
+}

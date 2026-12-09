@@ -1,0 +1,186 @@
+@model List<ProductoCatalogo>
+@{
+    ViewData["Title"] = "Catalogo";
+    var paginacion = (Paginacion)ViewBag.Paginacion;
+}
+@Html.AntiForgeryToken()
+
+<h1 class="h3 mb-1">Catalogo de repuestos</h1>
+<p class="text-muted">Elige la marca y el modelo de tu equipo para ver solo lo que le sirve.</p>
+
+<form method="get" class="card border-0 shadow-sm mb-3">
+    <div class="card-body row g-2 align-items-end">
+        <div class="col-md-2">
+            <label class="form-label small mb-1">Marca de tu equipo</label>
+            <select id="idMarca" name="idMarca" class="form-select" asp-items="ViewBag.Marcas">
+                <option value="">Todas</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Modelo</label>
+            <select id="idModelo" name="idModelo" class="form-select" data-seleccionado="@ViewBag.IdModelo">
+                <option value="">Todos</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1">Categoria</label>
+            <select name="idCategoria" class="form-select" asp-items="ViewBag.Categorias">
+                <option value="">Todas</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1">Buscar</label>
+            <input type="text" name="texto" value="@ViewBag.Texto" class="form-control" placeholder="bateria, ssd, teclado..." />
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-primary flex-grow-1">Filtrar</button>
+            <a asp-action="Index" class="btn btn-light">Limpiar</a>
+        </div>
+    </div>
+</form>
+
+<p class="small text-muted mb-2">@paginacion.TotalRegistros productos encontrados</p>
+
+<div class="row g-3 mb-3">
+    @foreach (var p in Model)
+    {
+        <div class="col-md-6 col-xl-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="producto-imagen" style="background:@Vista.ColorCategoria(p.Categoria)">
+                    @if (!string.IsNullOrEmpty(p.ImagenUrl))
+                    {
+                        <img src="@p.ImagenUrl" alt="@p.Nombre" />
+                    }
+                    else
+                    {
+                        <span>@p.Categoria</span>
+                    }
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <div class="small text-muted">@p.Marca · <code>@p.Codigo</code></div>
+                    <h2 class="h6 mt-1">@p.Nombre</h2>
+                    <div class="small mb-2">Garantia: @p.MesesGarantia meses</div>
+                    <div class="mt-auto d-flex justify-content-between align-items-center">
+                        <span class="fs-5 fw-bold">S/ @p.Precio.ToString("N2")</span>
+                        @if (p.Disponible)
+                        {
+                            <span class="badge bg-success-subtle text-success">Stock: @p.Stock</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger-subtle text-danger">Agotado</span>
+                        }
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-0 pt-0 pb-3 d-flex gap-2">
+                    <button type="button" class="btn btn-outline-secondary btn-sm btn-detalle" data-id="@p.IdProducto">Compatibilidad</button>
+                    <button type="button" class="btn btn-primary btn-sm flex-grow-1 btn-agregar" data-id="@p.IdProducto" @(p.Disponible ? "" : "disabled")>
+                        Agregar al carrito
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+    @if (Model.Count == 0)
+    {
+        <div class="col-12"><div class="alert alert-light border">No hay repuestos con esos filtros.</div></div>
+    }
+</div>
+
+<partial name="_Paginacion" model="paginacion" />
+
+<div class="modal fade" id="modalDetalle" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detalleNombre"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted mb-2" id="detalleDatos"></p>
+                <h6>Equipos compatibles</h6>
+                <ul class="mb-0" id="detalleCompatibles"></ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+        const comboMarca = document.getElementById("idMarca");
+        const comboModelo = document.getElementById("idModelo");
+
+        //Al cambiar la marca se piden sus modelos al servidor y se llena el combo
+        async function cargarModelos() {
+            comboModelo.innerHTML = '<option value="">Todos</option>';
+            if (!comboMarca.value) return;
+
+            const respuesta = await fetch("/Catalogo/Modelos?idMarca=" + comboMarca.value);
+            const modelos = await respuesta.json();
+
+            modelos.forEach(m => {
+                const opcion = new Option(m.nombre + " (" + m.tipo + ")", m.idModelo);
+                if (comboModelo.dataset.seleccionado == m.idModelo) opcion.selected = true;
+                comboModelo.add(opcion);
+            });
+        }
+
+        comboMarca.addEventListener("change", () => {
+            comboModelo.dataset.seleccionado = "";
+            cargarModelos();
+        });
+        cargarModelos();
+
+        //Agregar al carrito sin recargar la pagina
+        async function agregar(idProducto) {
+            const datos = new FormData();
+            datos.append("idProducto", idProducto);
+            datos.append("cantidad", 1);
+
+            const respuesta = await fetch("/Carrito/Agregar", {
+                method: "POST",
+                headers: { "RequestVerificationToken": token },
+                body: datos
+            });
+            const resultado = await respuesta.json();
+
+            mostrarAviso(resultado.mensaje);
+            if (respuesta.ok) document.getElementById("contadorCarrito").textContent = resultado.cantidad;
+        }
+
+        //Los clics se atienden uno por uno para que no se pisen en la sesion
+        let cola = Promise.resolve();
+        document.querySelectorAll(".btn-agregar").forEach(boton => {
+            boton.addEventListener("click", () => {
+                cola = cola.then(() => agregar(boton.dataset.id));
+            });
+        });
+
+        //Ver con que equipos es compatible el producto
+        document.querySelectorAll(".btn-detalle").forEach(boton => {
+            boton.addEventListener("click", async () => {
+                const respuesta = await fetch("/Catalogo/Detalle/" + boton.dataset.id);
+                const p = await respuesta.json();
+
+                document.getElementById("detalleNombre").textContent = p.nombre;
+                document.getElementById("detalleDatos").textContent =
+                    p.marca + " · " + p.categoria + " · S/ " + p.precio.toFixed(2) + " · garantia de " + p.mesesGarantia + " meses";
+
+                const lista = document.getElementById("detalleCompatibles");
+                lista.innerHTML = "";
+                if (p.compatibles.length === 0) {
+                    lista.innerHTML = "<li>Universal, sirve para cualquier equipo.</li>";
+                } else {
+                    p.compatibles.forEach(c => {
+                        const item = document.createElement("li");
+                        item.textContent = c;
+                        lista.appendChild(item);
+                    });
+                }
+
+                bootstrap.Modal.getOrCreateInstance(document.getElementById("modalDetalle")).show();
+            });
+        });
+    </script>
+}

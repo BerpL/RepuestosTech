@@ -1,0 +1,32 @@
+@model List<Garantia>
+@{
+    ViewData["Title"] = "Mis garantias";
+}
+<h1 class="h3 mb-1">Mis garantias</h1>
+<p class="text-muted">Para reclamar entra al detalle de un pedido entregado y elige el producto.</p>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <table class="table align-middle mb-0">
+            <thead class="table-light"><tr><th>N°</th><th>Pedido</th><th>Producto</th><th>Fecha</th><th>Falla reportada</th><th>Estado</th><th>Respuesta</th></tr></thead>
+            <tbody>
+                @foreach (var g in Model)
+                {
+                    <tr>
+                        <td>@g.IdGarantia</td>
+                        <td><a asp-controller="MisPedidos" asp-action="Detalle" asp-route-id="@g.IdPedido">@g.IdPedido</a></td>
+                        <td>@g.Producto</td>
+                        <td>@g.Fecha.ToString("dd/MM/yyyy")</td>
+                        <td class="small">@g.Motivo</td>
+                        <td><span class="badge estado @Vista.ColorEstado(g.Estado)">@g.Estado</span></td>
+                        <td class="small">@(g.Observacion ?? "-")</td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">No tienes reclamos registrados.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

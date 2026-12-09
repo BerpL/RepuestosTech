@@ -1,0 +1,40 @@
+@model ModeloEquipo
+@{
+    bool editar = Model.IdModelo > 0;
+    ViewData["Title"] = editar ? "Editar modelo" : "Nuevo modelo";
+}
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+<div class="card border-0 shadow-sm" style="max-width:520px">
+    <div class="card-body">
+        <form asp-action="@(editar ? "Editar" : "Crear")" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+            <input type="hidden" asp-for="IdModelo" />
+
+            <div class="mb-3">
+                <label asp-for="IdMarca" class="form-label">Marca</label>
+                <select asp-for="IdMarca" asp-items="ViewBag.Marcas" class="form-select">
+                    <option value="0">-- Seleccione --</option>
+                </select>
+                <span asp-validation-for="IdMarca" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Nombre" class="form-label">Modelo</label>
+                <input asp-for="Nombre" class="form-control" placeholder="IdeaPad 3 15ITL6" />
+                <span asp-validation-for="Nombre" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Tipo" class="form-label">Tipo de equipo</label>
+                <select asp-for="Tipo" asp-items="ViewBag.Tipos" class="form-select"></select>
+                <span asp-validation-for="Tipo" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Guardar</button>
+            <a asp-action="Index" class="btn btn-light">Cancelar</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
