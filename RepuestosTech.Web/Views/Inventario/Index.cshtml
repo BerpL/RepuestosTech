@@ -25,7 +25,7 @@
             <input class="form-check-input" type="checkbox" role="switch" id="soloBajo" name="soloBajo" value="true" @(ViewBag.SoloBajo ? "checked" : "") onchange="this.form.submit()" />
             <label class="form-check-label" for="soloBajo">Solo stock bajo</label>
         </div>
-        <button class="btn btn-primary"><i class="bi bi-search me-1"></i>Buscar</button>
+        <button class="btn btn-primary"><svg class="ico me-1"><use href="#i-buscar" /></svg>Buscar</button>
     </div>
 </form>
 
@@ -42,15 +42,23 @@
                     <tr>
                         <td><code>@s.Codigo</code></td>
                         <td>
-                            <div class="fw-semibold">@s.Nombre</div>
-                            <div class="small text-muted">@s.Categoria · @s.Marca</div>
+                            <div class="d-flex align-items-center gap-2">
+                                @if (Vista.Foto(s.Codigo) is string foto)
+                                {
+                                    <span class="miniatura miniatura-sm" style="background:@Vista.TonoCategoria(s.Categoria).fondo"><img src="@foto" alt="" loading="lazy" /></span>
+                                }
+                                <div>
+                                    <div class="fw-semibold">@s.Nombre</div>
+                                    <div class="small text-muted">@s.Categoria · @s.Marca</div>
+                                </div>
+                            </div>
                         </td>
                         <td>
                             <div class="d-flex justify-content-between small mb-1"><b>@s.Stock</b><span class="text-muted">minimo @s.StockMinimo</span></div>
                             <div class="progress" style="height:6px;background:var(--papel-2)"><div class="progress-bar" style="width:@(Math.Max(porcentaje, 3))%;background:@color"></div></div>
                         </td>
                         <td><span class="badge estado @(s.Stock == 0 ? "chip-anulado" : s.Stock <= s.StockMinimo ? "chip-pendiente" : "chip-entregado")">@s.Estado</span></td>
-                        <td class="text-end"><a asp-action="Kardex" asp-route-id="@s.IdProducto" class="btn btn-sm btn-outline-primary">Kardex <i class="bi bi-arrow-right"></i></a></td>
+                        <td class="text-end"><a asp-action="Kardex" asp-route-id="@s.IdProducto" class="btn btn-sm btn-outline-primary">Kardex <svg class="ico"><use href="#i-flecha-der" /></svg></a></td>
                     </tr>
                 }
                 @if (Model.Count == 0)

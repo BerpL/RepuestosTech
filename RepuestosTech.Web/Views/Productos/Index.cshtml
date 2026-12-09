@@ -35,7 +35,15 @@
                     {
                         <tr>
                             <td><code>@p.Codigo</code></td>
-                            <td>@p.Nombre</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    @if (Vista.Foto(p.Codigo, p.ImagenUrl) is string foto)
+                                    {
+                                        <span class="miniatura miniatura-sm" style="background:@Vista.TonoCategoria(p.Categoria).fondo"><img src="@foto" alt="" loading="lazy" /></span>
+                                    }
+                                    @p.Nombre
+                                </div>
+                            </td>
                             <td>@p.Categoria</td>
                             <td>@p.Marca</td>
                             <td class="text-end text-nowrap">S/ @p.Precio.ToString("N2")</td>

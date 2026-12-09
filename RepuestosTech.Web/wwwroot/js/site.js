@@ -11,7 +11,7 @@ function actualizarContador(cantidad) {
     c.classList.remove("salta"); void c.offsetWidth; c.classList.add("salta");
 }
 
-//Isla de navegacion: una sola forma verde que se estira para mostrar los modulos o la cuenta
+//Isla de navegacion arriba: una sola forma verde que se estira hacia abajo para mostrar los modulos o la cuenta
 (function () {
     const isla = document.getElementById("isla");
     if (!isla) return;
@@ -28,7 +28,7 @@ function actualizarContador(cantidad) {
     const TH = 56, R = 28, UNION = 16, SH = 720, ANCHO_CUENTA = 300;
     let TW = 0, BW = 0, PW = 0, abierta = false, panel = "", actual = null, animacion = 0;
 
-    //Cuerpo arriba con esquinas de 28, union concava de 16 y la pestaña abajo.
+    //Cuerpo arriba con esquinas de 28, union concava de 16 y la pestaña abajo, el CSS voltea el SVG y queda la pestaña arriba.
     //Cerrada es la misma ruta con el cuerpo del ancho de la pestaña: una pildora.
     function ruta(p) {
         const cx = BW / 2, H = p.bh + p.th, y0 = SH - H, yb = y0 + p.bh;
@@ -69,14 +69,14 @@ function actualizarContador(cantidad) {
     function medir() {
         TW = Math.ceil(capa.scrollWidth);
         PW = Math.min(innerWidth - 24, Math.max(TW + 180, 760));
-        BW = Math.max(TW, panelModulos ? PW : 0, ANCHO_CUENTA);
+        BW = Math.max(TW, PW, ANCHO_CUENTA);
         isla.style.setProperty("--tw", TW + "px");
         isla.style.setProperty("--bw", BW + "px");
         svg.setAttribute("width", BW); svg.setAttribute("height", SH); svg.setAttribute("viewBox", `0 0 ${BW} ${SH}`);
         svg.style.height = SH + "px";
         panelCuenta.style.width = ANCHO_CUENTA + "px";
         panelCuenta.style.left = (BW / 2 + TW / 2 - ANCHO_CUENTA) + "px";
-        if (panelModulos) { panelModulos.style.width = PW + "px"; panelModulos.style.left = (BW - PW) / 2 + "px"; }
+        panelModulos.style.width = PW + "px"; panelModulos.style.left = (BW - PW) / 2 + "px";
     }
 
     function dibujar() {
@@ -98,7 +98,6 @@ function actualizarContador(cantidad) {
     }
 
     function abrir(cual) {
-        if (cual === "modulos" && !panelModulos) return;
         if (abierta && panel === cual) return cerrar();
         panel = cual; abierta = true;
         isla.dataset.panel = cual; isla.dataset.abierta = "true";
@@ -129,7 +128,7 @@ function actualizarContador(cantidad) {
                 const i = texto.toLowerCase().indexOf(q);
                 const ve = !q || i >= 0;
                 m.style.display = ve ? "" : "none";
-                const icono = m.querySelector("i");
+                const icono = m.querySelector(".ico");
                 const etiqueta = document.createElement("span");
                 if (ve && q) {
                     const b = document.createElement("b"); b.textContent = texto.slice(i, i + q.length);
@@ -156,7 +155,7 @@ function actualizarContador(cantidad) {
     velo.addEventListener("click", cerrar);
 
     document.addEventListener("keydown", e => {
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k" && panelModulos) {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
             e.preventDefault(); abierta && panel === "modulos" ? cerrar() : abrir("modulos"); return;
         }
         if (!abierta) return;
@@ -183,6 +182,7 @@ function actualizarContador(cantidad) {
         const W = innerWidth, H = innerHeight, cx = caja.left + caja.width / 2, w = caja.width;
         const capaSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
         capaSvg.setAttribute("class", "entrada-forma");
+        capaSvg.style.transform = "scaleY(-1)";
         capaSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
         const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
         capaSvg.append(p); document.body.append(capaSvg);
@@ -195,8 +195,9 @@ function actualizarContador(cantidad) {
                 `L${tr + f} ${yb}Q${tr} ${yb} ${tr} ${yb + f}L${tr} ${q.sh - r}Q${tr} ${q.sh} ${tr - r} ${q.sh}L${tl + r} ${q.sh}Q${tl} ${q.sh} ${tl} ${q.sh - r}` +
                 `L${tl} ${yb + f}Q${tl} ${yb} ${tl - f} ${yb}L${bl + R2} ${yb}Q${bl} ${yb} ${bl} ${yb - R2}L${bl} ${y0 + rb}Q${bl} ${y0} ${bl + rb} ${y0}Z`;
         };
-        const lleno = { bw: W * 2 + 160, bh: H + 120, th: TH, sh: caja.bottom + 80 };
-        const fin = { bw: w, bh: TH / 2, th: TH / 2, sh: caja.bottom };
+        //Se dibuja volteado como la isla: el borde de la pildora queda en H - caja.top
+        const lleno = { bw: W * 2 + 160, bh: H + 120, th: TH, sh: H - caja.top + 80 };
+        const fin = { bw: w, bh: TH / 2, th: TH / 2, sh: H - caja.top };
         const curva = t => t >= 1 ? 1 : (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) * .35 + (1 - Math.pow(1 - t, 3)) * .65;
         p.setAttribute("d", figura(lleno));
         document.body.classList.add("recogiendo");
@@ -215,5 +216,7 @@ function actualizarContador(cantidad) {
         requestAnimationFrame(() => isla.classList.add("lista"));
         entrada();
     }
-    document.fonts ? document.fonts.ready.then(iniciar) : iniciar();
+    iniciar();
+    //Cuando carga la fuente cambia el ancho de los textos, se vuelve a medir la isla
+    document.fonts?.ready.then(() => { if (!abierta) { medir(); actual = null; dibujar(); } });
 })();

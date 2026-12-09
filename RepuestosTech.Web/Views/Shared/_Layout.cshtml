@@ -21,33 +21,24 @@
     <link rel="apple-touch-icon" href="~/img/logo-180.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body class="@(TempData["Entrada"] != null ? "entrada" : "")">
     <partial name="_LogoSimbolo" />
-    <header class="cabecera">
-        <div class="contenedor d-flex align-items-center justify-content-between">
-            <a class="marca" asp-controller="@(esCliente ? "Catalogo" : "Home")" asp-action="Index">
-                <svg class="logo"><use href="#logo-rt" /></svg>RepuestosTech
-            </a>
-            <span class="usuario-chip"><b>@nombres</b> · @rol</span>
-        </div>
-    </header>
-
+    <partial name="_Iconos" />
     <main class="contenedor contenido">
         @if (TempData["Mensaje"] is string mensaje)
         {
             <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
-                <i class="bi bi-check-circle-fill"></i> @mensaje
+                <svg class="ico"><use href="#i-ok" /></svg> @mensaje
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         }
         @if (TempData["Error"] is string error)
         {
             <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
-                <i class="bi bi-exclamation-circle-fill"></i> @error
+                <svg class="ico"><use href="#i-error" /></svg> @error
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         }
@@ -59,43 +50,56 @@
     <nav class="isla" id="isla" data-abierta="false">
         <svg class="isla-forma" aria-hidden="true"><path id="islaForma" /></svg>
 
-        @if (!esCliente)
-        {
-            <div class="isla-panel" id="panelModulos">
+        <div class="isla-panel" id="panelModulos">
                 <label class="isla-buscar">
-                    <i class="bi bi-search"></i>
+                    <svg class="ico"><use href="#i-buscar" /></svg>
                     <input id="islaBuscar" placeholder="Ir a un modulo..." autocomplete="off" />
                     <kbd class="isla-tecla" data-atajo>Ctrl K</kbd>
                 </label>
                 <div class="isla-areas">
-                    @if (rol == "Administrador")
+                    @if (esCliente)
+                    {
+                        <div>
+                            <div class="isla-area">Tienda</div>
+                            <a class="isla-mod @ItemActivo("Catalogo", "Index")" asp-controller="Catalogo" asp-action="Index"><svg class="ico"><use href="#i-catalogo" /></svg>Catalogo</a>
+                            <a class="isla-mod @ItemActivo("Carrito", "Index")" asp-controller="Carrito" asp-action="Index"><svg class="ico"><use href="#i-bolsa" /></svg>Carrito</a>
+                        </div>
+                        <div>
+                            <div class="isla-area">Mis compras</div>
+                            <a class="isla-mod @ItemActivo("MisPedidos", "Index")" asp-controller="MisPedidos" asp-action="Index"><svg class="ico"><use href="#i-pedido" /></svg>Mis pedidos</a>
+                            <a class="isla-mod @ItemActivo("MisGarantias", "Index")" asp-controller="MisGarantias" asp-action="Index"><svg class="ico"><use href="#i-garantia" /></svg>Mis garantias</a>
+                        </div>
+                    }
+                    else if (rol == "Administrador")
                     {
                         <div>
                             <div class="isla-area">Mantenimientos</div>
-                            <a class="isla-mod @ItemActivo("Productos", "Index")" asp-controller="Productos" asp-action="Index"><i class="bi bi-cpu"></i>Productos</a>
-                            <a class="isla-mod @ItemActivo("Categorias", "Index")" asp-controller="Categorias" asp-action="Index"><i class="bi bi-tags"></i>Categorias</a>
-                            <a class="isla-mod @ItemActivo("Marcas", "Index")" asp-controller="Marcas" asp-action="Index"><i class="bi bi-award"></i>Marcas</a>
-                            <a class="isla-mod @ItemActivo("Modelos", "Index")" asp-controller="Modelos" asp-action="Index"><i class="bi bi-laptop"></i>Modelos de equipo</a>
-                            <a class="isla-mod @ItemActivo("Usuarios", "Index")" asp-controller="Usuarios" asp-action="Index"><i class="bi bi-people"></i>Usuarios</a>
+                            <a class="isla-mod @ItemActivo("Productos", "Index")" asp-controller="Productos" asp-action="Index"><svg class="ico"><use href="#i-producto" /></svg>Productos</a>
+                            <a class="isla-mod @ItemActivo("Categorias", "Index")" asp-controller="Categorias" asp-action="Index"><svg class="ico"><use href="#i-categorias" /></svg>Categorias</a>
+                            <a class="isla-mod @ItemActivo("Marcas", "Index")" asp-controller="Marcas" asp-action="Index"><svg class="ico"><use href="#i-marca" /></svg>Marcas</a>
+                            <a class="isla-mod @ItemActivo("Modelos", "Index")" asp-controller="Modelos" asp-action="Index"><svg class="ico"><use href="#i-laptop" /></svg>Modelos de equipo</a>
+                            <a class="isla-mod @ItemActivo("Usuarios", "Index")" asp-controller="Usuarios" asp-action="Index"><svg class="ico"><use href="#i-usuarios" /></svg>Usuarios</a>
                         </div>
                     }
+                    @if (!esCliente)
+                    {
                     <div>
                         <div class="isla-area">Atencion</div>
-                        <a class="isla-mod @ItemActivo("Home", "Index")" asp-controller="Home" asp-action="Index"><i class="bi bi-house"></i>Inicio</a>
-                        <a class="isla-mod @ItemActivo("Pedidos", "Index")" asp-controller="Pedidos" asp-action="Index"><i class="bi bi-box-seam"></i>Pedidos</a>
-                        <a class="isla-mod @ItemActivo("Garantias", "Index")" asp-controller="Garantias" asp-action="Index"><i class="bi bi-shield-check"></i>Garantias</a>
-                        <a class="isla-mod @ItemActivo("Inventario", "Index")" asp-controller="Inventario" asp-action="Index"><i class="bi bi-boxes"></i>Inventario</a>
+                        <a class="isla-mod @ItemActivo("Home", "Index")" asp-controller="Home" asp-action="Index"><svg class="ico"><use href="#i-inicio" /></svg>Inicio</a>
+                        <a class="isla-mod @ItemActivo("Pedidos", "Index")" asp-controller="Pedidos" asp-action="Index"><svg class="ico"><use href="#i-pedido" /></svg>Pedidos</a>
+                        <a class="isla-mod @ItemActivo("Garantias", "Index")" asp-controller="Garantias" asp-action="Index"><svg class="ico"><use href="#i-garantia" /></svg>Garantias</a>
+                        <a class="isla-mod @ItemActivo("Inventario", "Index")" asp-controller="Inventario" asp-action="Index"><svg class="ico"><use href="#i-inventario" /></svg>Inventario</a>
                     </div>
                     <div>
                         <div class="isla-area">Reportes</div>
-                        <a class="isla-mod @ItemActivo("Reportes", "Pedidos")" asp-controller="Reportes" asp-action="Pedidos"><i class="bi bi-calendar3"></i>Pedidos por fechas</a>
-                        <a class="isla-mod @ItemActivo("Reportes", "StockBajo")" asp-controller="Reportes" asp-action="StockBajo"><i class="bi bi-exclamation-triangle"></i>Stock bajo</a>
-                        <a class="isla-mod @ItemActivo("Reportes", "Garantias")" asp-controller="Reportes" asp-action="Garantias"><i class="bi bi-clipboard-data"></i>Garantias por producto</a>
+                        <a class="isla-mod @ItemActivo("Reportes", "Pedidos")" asp-controller="Reportes" asp-action="Pedidos"><svg class="ico"><use href="#i-calendario" /></svg>Pedidos por fechas</a>
+                        <a class="isla-mod @ItemActivo("Reportes", "StockBajo")" asp-controller="Reportes" asp-action="StockBajo"><svg class="ico"><use href="#i-alerta" /></svg>Stock bajo</a>
+                        <a class="isla-mod @ItemActivo("Reportes", "Garantias")" asp-controller="Reportes" asp-action="Garantias"><svg class="ico"><use href="#i-reporte" /></svg>Garantias por producto</a>
                     </div>
+                    }
                 </div>
                 <div class="isla-vacio" id="islaVacio">Ningun modulo coincide.</div>
             </div>
-        }
 
         <div class="isla-panel isla-panel-cuenta" id="panelCuenta">
             <div class="isla-yo">
@@ -104,7 +108,7 @@
             </div>
             <div class="isla-linea"></div>
             <form asp-controller="Cuenta" asp-action="Salir" method="post">
-                <button type="submit" class="isla-salir"><i class="bi bi-box-arrow-right"></i>Cerrar sesion</button>
+                <button type="submit" class="isla-salir"><svg class="ico"><use href="#i-salir" /></svg>Cerrar sesion</button>
             </form>
         </div>
 
@@ -115,25 +119,15 @@
 
                 @if (esCliente)
                 {
-                    <a class="isla-item @Activo("Catalogo")" asp-controller="Catalogo" asp-action="Index"><i class="bi bi-grid"></i><span>Catalogo</span></a>
+                    <a class="isla-item @Activo("Catalogo")" asp-controller="Catalogo" asp-action="Index"><svg class="ico"><use href="#i-catalogo" /></svg><span>Catalogo</span></a>
                     <a class="isla-item @Activo("Carrito")" asp-controller="Carrito" asp-action="Index">
-                        <i class="bi bi-bag"></i><span>Carrito</span><b id="contadorCarrito" class="isla-contador">@carrito.Sum(c => c.Cantidad)</b>
+                        <svg class="ico"><use href="#i-bolsa" /></svg><span>Carrito</span><b id="contadorCarrito" class="isla-contador">@carrito.Sum(c => c.Cantidad)</b>
                     </a>
-                    <a class="isla-item @Activo("MisPedidos")" asp-controller="MisPedidos" asp-action="Index"><i class="bi bi-box-seam"></i><span>Mis pedidos</span></a>
-                    <a class="isla-item @Activo("MisGarantias")" asp-controller="MisGarantias" asp-action="Index"><i class="bi bi-shield-check"></i><span>Garantias</span></a>
-                }
-                else
-                {
-                    <a class="isla-item @Activo("Home")" asp-controller="Home" asp-action="Index"><i class="bi bi-house"></i><span>Inicio</span></a>
-                    <a class="isla-item @Activo("Pedidos")" asp-controller="Pedidos" asp-action="Index"><i class="bi bi-box-seam"></i><span>Pedidos</span></a>
-                    <a class="isla-item @Activo("Garantias")" asp-controller="Garantias" asp-action="Index"><i class="bi bi-shield-check"></i><span>Garantias</span></a>
-                    <a class="isla-item @Activo("Inventario")" asp-controller="Inventario" asp-action="Index"><i class="bi bi-boxes"></i><span>Inventario</span></a>
                     <span class="isla-sep"></span>
-                    <button type="button" class="isla-modulos @Activo("Productos", "Categorias", "Marcas", "Modelos", "Usuarios", "Reportes")" data-abrir="modulos">
-                        <i class="bi bi-grid-1x2"></i><span>Modulos</span><kbd class="isla-tecla" data-atajo>Ctrl K</kbd>
-                    </button>
                 }
-
+                <button type="button" class="isla-modulos" data-abrir="modulos">
+                    <svg class="ico"><use href="#i-buscar" /></svg><span>Buscar modulo</span><kbd class="isla-tecla" data-atajo>Ctrl K</kbd>
+                </button>
                 <span class="isla-sep"></span>
                 <button type="button" class="isla-avatar" data-abrir="cuenta" title="Mi cuenta">@iniciales</button>
             </div>
@@ -142,7 +136,7 @@
                 <span class="isla-sep"></span>
                 <span class="isla-titulo" id="islaTitulo">Modulos</span>
                 <span class="flex-grow-1"></span>
-                <button type="button" class="isla-modulos" data-cerrar><i class="bi bi-x-lg"></i><span>Cerrar</span><kbd class="isla-tecla">Esc</kbd></button>
+                <button type="button" class="isla-modulos" data-cerrar><svg class="ico"><use href="#i-cerrar" /></svg><span>Cerrar</span><kbd class="isla-tecla">Esc</kbd></button>
             </div>
         </div>
     </nav>
@@ -150,7 +144,7 @@
     <div class="toast-container position-fixed start-50 translate-middle-x p-3">
         <div id="aviso" class="toast aviso-oscuro border-0" role="alert">
             <div class="d-flex align-items-center">
-                <div class="toast-body d-flex align-items-center gap-2"><i class="bi bi-check-circle-fill"></i><span id="avisoTexto"></span></div>
+                <div class="toast-body d-flex align-items-center gap-2"><svg class="ico"><use href="#i-ok" /></svg><span id="avisoTexto"></span></div>
                 <button type="button" class="btn-close btn-close-white me-3 m-auto" data-bs-dismiss="toast"></button>
             </div>
         </div>

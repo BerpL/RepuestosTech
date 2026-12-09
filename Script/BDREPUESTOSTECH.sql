@@ -194,6 +194,9 @@ insert into Productos (Codigo, Nombre, IdCategoria, IdMarca, Precio, Stock, Stoc
 (N'MOU-LOG-M170', N'Mouse inalambrico Logitech M170', 7, 7, 39.90, 40, 10, 12),
 (N'TEC-LOG-K380', N'Teclado bluetooth Logitech K380', 7, 7, 169.00, 5, 5, 12),
 (N'ACC-ASU-BAG', N'Mochila Asus ROG para laptop 15.6', 8, 8, 189.00, 0, 3, 0);
+
+-- fotos de los productos, estan en RepuestosTech.Web/wwwroot/img/productos con el codigo como nombre
+update Productos set ImagenUrl = N'/img/productos/' + Codigo + N'.jpg';
 go
 
 insert into ProductoCompatibilidad (IdProducto, IdModelo) values

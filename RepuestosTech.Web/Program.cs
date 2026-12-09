@@ -36,6 +36,7 @@ builder.Services.AddSession(options =>
 });
 
 var app = builder.Build();
+Vista.Raiz = app.Environment.WebRootPath;
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

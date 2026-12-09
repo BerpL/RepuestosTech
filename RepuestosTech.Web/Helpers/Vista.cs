@@ -13,17 +13,27 @@ public static class Vista
         _ => "chip-neutro"
     };
 
-    //Icono de Bootstrap Icons para cada categoria
+    //Carpeta wwwroot, la pone Program.cs al arrancar
+    public static string Raiz { get; set; } = "";
+
+    //Foto del producto por su codigo en wwwroot/img/productos, null si todavia no tiene
+    public static string? Foto(string codigo, string? imagenUrl = null)
+    {
+        if (!string.IsNullOrWhiteSpace(imagenUrl)) return imagenUrl;
+        return File.Exists(Path.Combine(Raiz, "img", "productos", codigo + ".jpg")) ? $"/img/productos/{codigo}.jpg" : null;
+    }
+
+    //Icono propio (Views/Shared/_Iconos.cshtml) para cada categoria
     public static string IconoCategoria(string categoria) => categoria switch
     {
-        "Pantallas" => "bi-display",
-        "Baterias" => "bi-battery-half",
-        "Teclados" => "bi-keyboard",
-        "Cargadores" => "bi-plug",
-        "Memorias RAM" => "bi-memory",
-        "Almacenamiento" => "bi-device-ssd",
-        "Perifericos" => "bi-mouse",
-        _ => "bi-backpack"
+        "Pantallas" => "pantalla",
+        "Baterias" => "bateria",
+        "Teclados" => "teclado",
+        "Cargadores" => "cargador",
+        "Memorias RAM" => "memoria",
+        "Almacenamiento" => "almacenamiento",
+        "Perifericos" => "periferico",
+        _ => "accesorio"
     };
 
     //Fondo suave y color del icono de cada categoria

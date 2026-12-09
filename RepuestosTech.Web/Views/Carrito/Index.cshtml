@@ -28,8 +28,16 @@ else
                             {
                                 <tr>
                                     <td>
-                                        <div>@c.Nombre</div>
-                                        <div class="small text-muted"><code>@c.Codigo</code> · stock @c.Stock</div>
+                                        <div class="d-flex align-items-center gap-3">
+                                            @if (Vista.Foto(c.Codigo) is string foto)
+                                            {
+                                                <span class="miniatura"><img src="@foto" alt="" loading="lazy" /></span>
+                                            }
+                                            <div>
+                                                <div>@c.Nombre</div>
+                                                <div class="small text-muted"><code>@c.Codigo</code> · stock @c.Stock</div>
+                                            </div>
+                                        </div>
                                     </td>
                                     <td class="text-end text-nowrap">S/ @c.Precio.ToString("N2")</td>
                                     <td>
@@ -68,7 +76,7 @@ else
                     <form asp-action="Confirmar" method="post">
                         <label class="form-label small">Direccion de envio</label>
                         <textarea name="direccionEnvio" class="form-control mb-3" rows="2" required maxlength="200">@ViewBag.Direccion</textarea>
-                        <button type="submit" class="btn btn-primary w-100 py-3">Confirmar pedido <i class="bi bi-arrow-right ms-1"></i></button>
+                        <button type="submit" class="btn btn-primary w-100 py-3">Confirmar pedido <svg class="ico ms-1"><use href="#i-flecha-der" /></svg></button>
                     </form>
                     <p class="small text-muted mt-2 mb-0">El stock se reserva al confirmar. Puedes anular el pedido mientras siga pendiente.</p>
                 </div>

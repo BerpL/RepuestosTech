@@ -30,8 +30,8 @@
                 <input type="text" name="texto" value="@ViewBag.Texto" class="form-control" placeholder="Buscar..." />
             </div>
             <div class="col-md-2 d-flex gap-1">
-                <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-search me-1"></i>Buscar</button>
-                <a asp-action="Index" class="btn btn-light px-3" title="Limpiar"><i class="bi bi-x-lg"></i></a>
+                <button type="submit" class="btn btn-primary flex-grow-1"><svg class="ico me-1"><use href="#i-buscar" /></svg>Buscar</button>
+                <a asp-action="Index" class="btn btn-light px-3" title="Limpiar"><svg class="ico"><use href="#i-cerrar" /></svg></a>
             </div>
         </div>
     </div>
@@ -50,13 +50,13 @@
             <div class="card producto h-100">
                 <div class="producto-arte" style="background:@tono.fondo">
                     <span class="blob" style="background:@tono.forma"></span>
-                    @if (!string.IsNullOrEmpty(p.ImagenUrl))
+                    @if (Vista.Foto(p.Codigo, p.ImagenUrl) is string foto)
                     {
-                        <img src="@p.ImagenUrl" alt="@p.Nombre" />
+                        <img src="@foto" alt="@p.Nombre" loading="lazy" />
                     }
                     else
                     {
-                        <i class="bi @Vista.IconoCategoria(p.Categoria)" style="color:@tono.color"></i>
+                        <svg class="ico" style="color:@tono.color"><use href="#i-@Vista.IconoCategoria(p.Categoria)" /></svg>
                     }
                 </div>
                 <div class="card-body d-flex flex-column">
@@ -72,13 +72,13 @@
                         }
                     </div>
                     <h2 class="producto-nombre mb-1">@p.Nombre</h2>
-                    <div class="small text-muted mb-3"><i class="bi bi-shield-check me-1"></i>@p.MesesGarantia meses de garantia</div>
+                    <div class="small text-muted mb-3"><svg class="ico me-1"><use href="#i-garantia" /></svg>@p.MesesGarantia meses de garantia</div>
                     <div class="mt-auto d-flex justify-content-between align-items-center">
                         <span class="precio"><small>S/</small>@p.Precio.ToString("N2")</span>
                         <div class="d-flex gap-1">
-                            <button type="button" class="btn btn-outline-secondary btn-sm btn-detalle" data-id="@p.IdProducto" title="Ver compatibilidad"><i class="bi bi-laptop"></i></button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm btn-detalle" data-id="@p.IdProducto" title="Ver compatibilidad"><svg class="ico"><use href="#i-laptop" /></svg></button>
                             <button type="button" class="btn btn-primary btn-sm btn-agregar" data-id="@p.IdProducto" @(p.Disponible ? "" : "disabled")>
-                                <i class="bi bi-bag-plus me-1"></i>Agregar
+                                <svg class="ico me-1"><use href="#i-agregar-bolsa" /></svg>Agregar
                             </button>
                         </div>
                     </div>
