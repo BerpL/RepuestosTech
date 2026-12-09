@@ -1,4 +1,5 @@
 using System.Globalization;
+using RepuestosTech.Contracts;
 using RepuestosTech.Web.Helpers;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,6 +18,12 @@ builder.Services.AddControllersWithViews(options =>
 builder.Services.AddHttpClient("ApiRepuestos", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["UrlApi"]!);
+});
+
+//El inventario se consume desde el servicio gRPC, no desde el API
+builder.Services.AddGrpcClient<Inventario.InventarioClient>(o =>
+{
+    o.Address = new Uri(builder.Configuration["UrlGrpc"]!);
 });
 
 //La sesion guarda el usuario logueado y el carrito

@@ -33,6 +33,7 @@ public class CuentaController(IHttpClientFactory factory) : BaseController(facto
 
         var usuario = await respuesta.Content.ReadFromJsonAsync<UsuarioSesion>();
         GuardarSesion(usuario!);
+        TempData["Entrada"] = true;
 
         return IrAlInicio(usuario!.Rol);
     }
@@ -56,6 +57,7 @@ public class CuentaController(IHttpClientFactory factory) : BaseController(facto
 
         var usuario = await respuesta.Content.ReadFromJsonAsync<UsuarioSesion>();
         GuardarSesion(usuario!);
+        TempData["Entrada"] = true;
         TempData["Mensaje"] = "Bienvenido " + usuario!.Nombres + ", tu cuenta fue creada.";
 
         return IrAlInicio(usuario.Rol);

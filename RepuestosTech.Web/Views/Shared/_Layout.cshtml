@@ -2,9 +2,13 @@
     string rol = Context.Session.GetString("Rol") ?? "";
     string nombres = Context.Session.GetString("Nombres") ?? "";
     string controlador = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string accion = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
     var carrito = Context.Session.GetObjeto<List<CarritoItem>>("Carrito") ?? new List<CarritoItem>();
+    string iniciales = string.Concat(nombres.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => p[0])).ToUpper();
+    bool esCliente = rol == "Cliente";
 
-    string Activo(params string[] controladores) => controladores.Contains(controlador) ? "active" : "";
+    string Activo(params string[] controladores) => controladores.Contains(controlador) ? "activo" : "";
+    string ItemActivo(string c, string a) => c == controlador && a == accion ? "active" : "";
 }
 <!DOCTYPE html>
 <html lang="es">
@@ -12,88 +16,142 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - RepuestosTech</title>
+    <link rel="icon" type="image/svg+xml" href="~/img/logo.svg" />
+    <link rel="icon" type="image/png" sizes="64x64" href="~/img/logo-64.png" />
+    <link rel="apple-touch-icon" href="~/img/logo-180.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body>
-    <div class="d-flex">
-        <aside class="sidebar bg-dark text-white d-flex flex-column">
-            <div class="p-3 border-bottom border-secondary d-flex align-items-center gap-2">
-                <div class="logo">RT</div>
-                <div>
-                    <div class="fw-bold">RepuestosTech</div>
-                    <div class="small text-white-50">@rol</div>
-                </div>
-            </div>
+<body class="@(TempData["Entrada"] != null ? "entrada" : "")">
+    <partial name="_LogoSimbolo" />
+    <header class="cabecera">
+        <div class="contenedor d-flex align-items-center justify-content-between">
+            <a class="marca" asp-controller="@(esCliente ? "Catalogo" : "Home")" asp-action="Index">
+                <svg class="logo"><use href="#logo-rt" /></svg>RepuestosTech
+            </a>
+            <span class="usuario-chip"><b>@nombres</b> · @rol</span>
+        </div>
+    </header>
 
-            <nav class="nav flex-column p-2 flex-grow-1">
-                @if (rol == "Cliente")
+    <main class="contenedor contenido">
+        @if (TempData["Mensaje"] is string mensaje)
+        {
+            <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                <i class="bi bi-check-circle-fill"></i> @mensaje
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Error"] is string error)
+        {
+            <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                <i class="bi bi-exclamation-circle-fill"></i> @error
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <div class="isla-velo" id="islaVelo"></div>
+    <nav class="isla" id="isla" data-abierta="false">
+        <svg class="isla-forma" aria-hidden="true"><path id="islaForma" /></svg>
+
+        @if (!esCliente)
+        {
+            <div class="isla-panel" id="panelModulos">
+                <label class="isla-buscar">
+                    <i class="bi bi-search"></i>
+                    <input id="islaBuscar" placeholder="Ir a un modulo..." autocomplete="off" />
+                    <kbd class="isla-tecla" data-atajo>Ctrl K</kbd>
+                </label>
+                <div class="isla-areas">
+                    @if (rol == "Administrador")
+                    {
+                        <div>
+                            <div class="isla-area">Mantenimientos</div>
+                            <a class="isla-mod @ItemActivo("Productos", "Index")" asp-controller="Productos" asp-action="Index"><i class="bi bi-cpu"></i>Productos</a>
+                            <a class="isla-mod @ItemActivo("Categorias", "Index")" asp-controller="Categorias" asp-action="Index"><i class="bi bi-tags"></i>Categorias</a>
+                            <a class="isla-mod @ItemActivo("Marcas", "Index")" asp-controller="Marcas" asp-action="Index"><i class="bi bi-award"></i>Marcas</a>
+                            <a class="isla-mod @ItemActivo("Modelos", "Index")" asp-controller="Modelos" asp-action="Index"><i class="bi bi-laptop"></i>Modelos de equipo</a>
+                            <a class="isla-mod @ItemActivo("Usuarios", "Index")" asp-controller="Usuarios" asp-action="Index"><i class="bi bi-people"></i>Usuarios</a>
+                        </div>
+                    }
+                    <div>
+                        <div class="isla-area">Atencion</div>
+                        <a class="isla-mod @ItemActivo("Home", "Index")" asp-controller="Home" asp-action="Index"><i class="bi bi-house"></i>Inicio</a>
+                        <a class="isla-mod @ItemActivo("Pedidos", "Index")" asp-controller="Pedidos" asp-action="Index"><i class="bi bi-box-seam"></i>Pedidos</a>
+                        <a class="isla-mod @ItemActivo("Garantias", "Index")" asp-controller="Garantias" asp-action="Index"><i class="bi bi-shield-check"></i>Garantias</a>
+                        <a class="isla-mod @ItemActivo("Inventario", "Index")" asp-controller="Inventario" asp-action="Index"><i class="bi bi-boxes"></i>Inventario</a>
+                    </div>
+                    <div>
+                        <div class="isla-area">Reportes</div>
+                        <a class="isla-mod @ItemActivo("Reportes", "Pedidos")" asp-controller="Reportes" asp-action="Pedidos"><i class="bi bi-calendar3"></i>Pedidos por fechas</a>
+                        <a class="isla-mod @ItemActivo("Reportes", "StockBajo")" asp-controller="Reportes" asp-action="StockBajo"><i class="bi bi-exclamation-triangle"></i>Stock bajo</a>
+                        <a class="isla-mod @ItemActivo("Reportes", "Garantias")" asp-controller="Reportes" asp-action="Garantias"><i class="bi bi-clipboard-data"></i>Garantias por producto</a>
+                    </div>
+                </div>
+                <div class="isla-vacio" id="islaVacio">Ningun modulo coincide.</div>
+            </div>
+        }
+
+        <div class="isla-panel isla-panel-cuenta" id="panelCuenta">
+            <div class="isla-yo">
+                <span class="isla-yo-avatar">@iniciales</span>
+                <div><b>@nombres</b><span>@rol</span></div>
+            </div>
+            <div class="isla-linea"></div>
+            <form asp-controller="Cuenta" asp-action="Salir" method="post">
+                <button type="submit" class="isla-salir"><i class="bi bi-box-arrow-right"></i>Cerrar sesion</button>
+            </form>
+        </div>
+
+        <div class="isla-tab" id="islaTab">
+            <div class="isla-capa" id="capaCerrada">
+                <a class="isla-logo" asp-controller="@(esCliente ? "Catalogo" : "Home")" asp-action="Index" title="RepuestosTech"><svg class="logo"><use href="#logo-rt" /></svg></a>
+                <span class="isla-sep"></span>
+
+                @if (esCliente)
                 {
-                    <a class="nav-link @Activo("Catalogo")" asp-controller="Catalogo" asp-action="Index">Catalogo</a>
-                    <a class="nav-link @Activo("Carrito") d-flex justify-content-between" asp-controller="Carrito" asp-action="Index">
-                        Mi carrito
-                        <span id="contadorCarrito" class="badge bg-warning text-dark">@carrito.Sum(c => c.Cantidad)</span>
+                    <a class="isla-item @Activo("Catalogo")" asp-controller="Catalogo" asp-action="Index"><i class="bi bi-grid"></i><span>Catalogo</span></a>
+                    <a class="isla-item @Activo("Carrito")" asp-controller="Carrito" asp-action="Index">
+                        <i class="bi bi-bag"></i><span>Carrito</span><b id="contadorCarrito" class="isla-contador">@carrito.Sum(c => c.Cantidad)</b>
                     </a>
-                    <a class="nav-link @Activo("MisPedidos")" asp-controller="MisPedidos" asp-action="Index">Mis pedidos</a>
-                    <a class="nav-link @Activo("MisGarantias")" asp-controller="MisGarantias" asp-action="Index">Mis garantias</a>
+                    <a class="isla-item @Activo("MisPedidos")" asp-controller="MisPedidos" asp-action="Index"><i class="bi bi-box-seam"></i><span>Mis pedidos</span></a>
+                    <a class="isla-item @Activo("MisGarantias")" asp-controller="MisGarantias" asp-action="Index"><i class="bi bi-shield-check"></i><span>Garantias</span></a>
                 }
                 else
                 {
-                    <a class="nav-link @Activo("Home")" asp-controller="Home" asp-action="Index">Dashboard</a>
-                    <div class="menu-titulo">Operaciones</div>
-                    <a class="nav-link @Activo("Pedidos")" asp-controller="Pedidos" asp-action="Index">Pedidos</a>
-                    <a class="nav-link @Activo("Garantias")" asp-controller="Garantias" asp-action="Index">Garantias</a>
-
-                    @if (rol == "Administrador")
-                    {
-                        <div class="menu-titulo">Mantenimientos</div>
-                        <a class="nav-link @Activo("Productos")" asp-controller="Productos" asp-action="Index">Productos</a>
-                        <a class="nav-link @Activo("Categorias")" asp-controller="Categorias" asp-action="Index">Categorias</a>
-                        <a class="nav-link @Activo("Marcas")" asp-controller="Marcas" asp-action="Index">Marcas</a>
-                        <a class="nav-link @Activo("Modelos")" asp-controller="Modelos" asp-action="Index">Modelos de equipo</a>
-                        <a class="nav-link @Activo("Usuarios")" asp-controller="Usuarios" asp-action="Index">Usuarios</a>
-                    }
-
-                    <div class="menu-titulo">Reportes</div>
-                    <a class="nav-link" asp-controller="Reportes" asp-action="Pedidos">Pedidos por fechas</a>
-                    <a class="nav-link" asp-controller="Reportes" asp-action="StockBajo">Stock bajo</a>
-                    <a class="nav-link" asp-controller="Reportes" asp-action="Garantias">Garantias por producto</a>
+                    <a class="isla-item @Activo("Home")" asp-controller="Home" asp-action="Index"><i class="bi bi-house"></i><span>Inicio</span></a>
+                    <a class="isla-item @Activo("Pedidos")" asp-controller="Pedidos" asp-action="Index"><i class="bi bi-box-seam"></i><span>Pedidos</span></a>
+                    <a class="isla-item @Activo("Garantias")" asp-controller="Garantias" asp-action="Index"><i class="bi bi-shield-check"></i><span>Garantias</span></a>
+                    <a class="isla-item @Activo("Inventario")" asp-controller="Inventario" asp-action="Index"><i class="bi bi-boxes"></i><span>Inventario</span></a>
+                    <span class="isla-sep"></span>
+                    <button type="button" class="isla-modulos @Activo("Productos", "Categorias", "Marcas", "Modelos", "Usuarios", "Reportes")" data-abrir="modulos">
+                        <i class="bi bi-grid-1x2"></i><span>Modulos</span><kbd class="isla-tecla" data-atajo>Ctrl K</kbd>
+                    </button>
                 }
-            </nav>
 
-            <div class="p-3 border-top border-secondary">
-                <div class="small text-truncate mb-2">@nombres</div>
-                <form asp-controller="Cuenta" asp-action="Salir" method="post">
-                    <button type="submit" class="btn btn-outline-light btn-sm w-100">Cerrar sesion</button>
-                </form>
+                <span class="isla-sep"></span>
+                <button type="button" class="isla-avatar" data-abrir="cuenta" title="Mi cuenta">@iniciales</button>
             </div>
-        </aside>
+            <div class="isla-capa isla-capa-abierta" id="capaAbierta">
+                <span class="isla-logo"><svg class="logo"><use href="#logo-rt" /></svg></span>
+                <span class="isla-sep"></span>
+                <span class="isla-titulo" id="islaTitulo">Modulos</span>
+                <span class="flex-grow-1"></span>
+                <button type="button" class="isla-modulos" data-cerrar><i class="bi bi-x-lg"></i><span>Cerrar</span><kbd class="isla-tecla">Esc</kbd></button>
+            </div>
+        </div>
+    </nav>
 
-        <main class="contenido flex-grow-1 p-4">
-            @if (TempData["Mensaje"] is string mensaje)
-            {
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    @mensaje
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            }
-            @if (TempData["Error"] is string error)
-            {
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    @error
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            }
-
-            @RenderBody()
-        </main>
-    </div>
-
-    <div class="toast-container position-fixed bottom-0 end-0 p-3">
-        <div id="aviso" class="toast text-bg-dark border-0" role="alert">
-            <div class="d-flex">
-                <div class="toast-body" id="avisoTexto"></div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    <div class="toast-container position-fixed start-50 translate-middle-x p-3">
+        <div id="aviso" class="toast aviso-oscuro border-0" role="alert">
+            <div class="d-flex align-items-center">
+                <div class="toast-body d-flex align-items-center gap-2"><i class="bi bi-check-circle-fill"></i><span id="avisoTexto"></span></div>
+                <button type="button" class="btn-close btn-close-white me-3 m-auto" data-bs-dismiss="toast"></button>
             </div>
         </div>
     </div>

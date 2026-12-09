@@ -3,33 +3,30 @@
     ViewData["Title"] = "Iniciar sesion";
     Layout = "_LayoutCuenta";
 }
-<div class="card border-0 shadow">
-    <div class="card-body p-4">
-        <h2 class="h5 mb-3">Iniciar sesion</h2>
+<div class="ceja">Bienvenido</div>
+<h2>Inicia sesion</h2>
+<p class="text-muted mb-4">Ingresa con tu correo y tu clave.</p>
 
-        <form asp-action="Login" method="post">
-            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+<form asp-action="Login" method="post" class="form-cuenta">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
 
-            <div class="mb-3">
-                <label asp-for="Correo" class="form-label">Correo</label>
-                <input asp-for="Correo" class="form-control" placeholder="correo@ejemplo.com" autofocus />
-                <span asp-validation-for="Correo" class="text-danger small"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="Clave" class="form-label">Clave</label>
-                <input asp-for="Clave" type="password" class="form-control" />
-                <span asp-validation-for="Clave" class="text-danger small"></span>
-            </div>
-
-            <button type="submit" class="btn btn-primary w-100">Ingresar</button>
-        </form>
-
-        <hr />
-        <p class="text-center mb-0 small">
-            ¿Eres cliente nuevo? <a asp-action="Registro">Crea tu cuenta</a>
-        </p>
+    <div class="mb-3">
+        <label asp-for="Correo" class="form-label">Correo</label>
+        <input asp-for="Correo" class="form-control" placeholder="correo@ejemplo.com" autofocus />
+        <span asp-validation-for="Correo" class="text-danger small"></span>
     </div>
-</div>
+    <div class="mb-4">
+        <label asp-for="Clave" class="form-label">Clave</label>
+        <input asp-for="Clave" type="password" class="form-control" />
+        <span asp-validation-for="Clave" class="text-danger small"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100 py-3"><span class="girando"></span>Ingresar <i class="bi bi-arrow-right ms-1"></i></button>
+</form>
+
+<p class="text-center mt-4 mb-0 text-muted">
+    ¿Eres cliente nuevo? <a asp-action="Registro" class="fw-semibold">Crea tu cuenta</a>
+</p>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

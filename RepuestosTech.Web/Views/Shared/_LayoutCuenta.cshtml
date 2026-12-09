@@ -4,24 +4,47 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - RepuestosTech</title>
+    <link rel="icon" type="image/svg+xml" href="~/img/logo.svg" />
+    <link rel="icon" type="image/png" sizes="64x64" href="~/img/logo-64.png" />
+    <link rel="apple-touch-icon" href="~/img/logo-180.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body class="fondo-cuenta">
-    <main class="container py-5">
-        <div class="row justify-content-center">
-            <div class="col-md-7 col-lg-5">
-                <div class="text-center text-white mb-4">
-                    <div class="logo-grande">RT</div>
-                    <h1 class="h3 fw-bold mt-2 mb-0">RepuestosTech</h1>
-                    <p class="text-white-50">Repuestos y accesorios para tu equipo</p>
-                </div>
+<body>
+    <partial name="_LogoSimbolo" />
+    <div class="cuenta-velo" id="velo"></div>
+    <div class="cuenta">
+        <section class="cuenta-panel">
+            <span class="marca marca-blanca"><svg class="logo"><use href="#logo-rt" /></svg>RepuestosTech</span>
+
+            <div class="cuenta-texto">
+                <div class="ceja ceja-clara">Tienda de repuestos</div>
+                <h1>Repuestos exactos para tu equipo</h1>
+                <p>Baterias, pantallas, memorias y mas, filtrados por la marca y el modelo de tu laptop o celular.</p>
+            </div>
+
+            <svg class="cuenta-formas" id="formas" viewBox="0 0 64 64" aria-hidden="true">
+                <mask id="cuenta-corte"><rect width="64" height="64" fill="#fff" /><ellipse cx="46.5" cy="17.5" rx="12.6" ry="11.4" transform="rotate(-24 46.5 17.5)" fill="#000" /></mask>
+                <path class="forma-placa" mask="url(#cuenta-corte)" d="M26.6 8.6C39.8 5.4 55.7 10.9 58.1 27.6 60.4 43.6 50.7 58.6 32.6 58.6 15.3 58.6 4.9 47.6 5.4 31.9 5.8 19.6 14.3 11.5 26.6 8.6Z" />
+                <g class="forma-pieza"><path d="M44.2 10.6C48.8 9.1 53.7 11.2 54.6 15.6 55.5 20.1 52.4 23.9 47.8 24.6 43.5 25.3 39.6 22.9 39 19 38.4 15.3 40.6 11.8 44.2 10.6Z" /></g>
+                <path class="forma-pista" pathLength="1" d="M37.2 29.4C33.4 33.2 27.9 33.6 25.2 37.8 23.6 40.3 23.4 43 23.6 45.2" />
+                <g class="forma-soldadura"><circle cx="23.8" cy="47.6" r="4.4" /><circle class="hueco" cx="23.8" cy="47.6" r="1.7" /></g>
+            </svg>
+        </section>
+
+        <section class="cuenta-form">
+            <div class="cuenta-caja">
                 @RenderBody()
             </div>
-        </div>
-    </main>
+        </section>
+    </div>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/cuenta.js" asp-append-version="true"></script>
 </body>
 </html>

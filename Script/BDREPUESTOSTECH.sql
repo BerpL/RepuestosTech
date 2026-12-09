@@ -115,6 +115,21 @@ create table Garantias
 );
 go
 
+-- cada entrada o salida de stock queda registrada, asi se arma el kardex del producto
+create table MovimientosInventario
+(
+	IdMovimiento int identity(1,1) primary key,
+	IdProducto int not null references Productos(IdProducto),
+	Fecha datetime not null default getdate(),
+	Tipo nvarchar(7) not null check(Tipo in('Ingreso','Salida')),
+	Cantidad int not null check(Cantidad > 0),
+	StockAnterior int not null check(StockAnterior >= 0),
+	StockNuevo int not null check(StockNuevo >= 0),
+	Motivo nvarchar(150) not null,
+	Usuario nvarchar(100) not null
+);
+go
+
 ----------------------Datos de prueba----------------------------------------
 -- usuarios de prueba: admin@repuestostech.pe / Admin123, almacen@repuestostech.pe / Almacen123,
 -- clientes (cliente1 al cliente4 @gmail.com) / Cliente123
@@ -227,6 +242,31 @@ insert into Garantias (IdPedido, IdProducto, Fecha, Motivo, Estado, Observacion,
 (1, 5, '2026-11-25 10:00', N'La bateria no carga mas del 40 por ciento', 'Aprobada', N'Celda defectuosa, se entrega bateria nueva', '2026-11-26 12:00'),
 (2, 6, '2026-11-28 17:30', N'La laptop no reconoce la bateria', 'Rechazada', N'El conector de la laptop esta danado, no es falla de la bateria', '2026-11-29 09:40'),
 (3, 16, '2026-12-06 11:15', N'El SSD desaparece del sistema al reiniciar', 'Pendiente', null, null);
+go
+
+-- kardex inicial: un ingreso por producto el 01-11 y la salida de cada pedido que no fue anulado
+insert into MovimientosInventario (IdProducto, Fecha, Tipo, Cantidad, StockAnterior, StockNuevo, Motivo, Usuario)
+select p.IdProducto, '2026-11-01 08:00', 'Ingreso', p.Stock + isnull(v.Vendido, 0), 0, p.Stock + isnull(v.Vendido, 0),
+	N'Inventario inicial', N'Carlos Ramos Vega'
+from Productos p
+left join (select d.IdProducto, sum(d.Cantidad) as Vendido
+	from PedidoDetalle d inner join Pedidos pe on pe.IdPedido = d.IdPedido
+	where pe.Estado <> 'Anulado' group by d.IdProducto) v on v.IdProducto = p.IdProducto
+where p.Stock + isnull(v.Vendido, 0) > 0;
+
+insert into MovimientosInventario (IdProducto, Fecha, Tipo, Cantidad, StockAnterior, StockNuevo, Motivo, Usuario)
+select x.IdProducto, x.Fecha, 'Salida', x.Cantidad, x.Inicial - x.Acumulado + x.Cantidad, x.Inicial - x.Acumulado,
+	N'Venta pedido N° ' + cast(x.IdPedido as nvarchar(10)), x.Cliente
+from (
+	select d.IdProducto, pe.IdPedido, pe.Fecha, d.Cantidad, u.Nombres as Cliente, m.StockNuevo as Inicial,
+		sum(d.Cantidad) over(partition by d.IdProducto order by pe.Fecha, pe.IdPedido rows unbounded preceding) as Acumulado
+	from PedidoDetalle d
+	inner join Pedidos pe on pe.IdPedido = d.IdPedido
+	inner join Clientes c on c.IdCliente = pe.IdCliente
+	inner join Usuarios u on u.IdUsuario = c.IdUsuario
+	inner join MovimientosInventario m on m.IdProducto = d.IdProducto
+	where pe.Estado <> 'Anulado'
+) x;
 go
 
 ----------------------Procedimientos almacenados: autenticacion----------------------------------------
@@ -728,6 +768,10 @@ begin
 
 		declare @IdProducto int = scope_identity();
 
+		if @Stock > 0
+			insert into MovimientosInventario (IdProducto, Tipo, Cantidad, StockAnterior, StockNuevo, Motivo, Usuario)
+			values (@IdProducto, 'Ingreso', @Stock, 0, @Stock, N'Inventario inicial', N'Mantenimiento de productos');
+
 		insert into ProductoCompatibilidad (IdProducto, IdModelo)
 		select distinct @IdProducto, cast(value as int)
 		from string_split(isnull(@Modelos, ''), ',')
@@ -759,6 +803,13 @@ begin
 		throw 50001, N'Ya existe otro producto con ese codigo.', 1;
 
 	begin tran;
+		-- si se corrige el stock desde el mantenimiento tambien queda en el kardex
+		insert into MovimientosInventario (IdProducto, Tipo, Cantidad, StockAnterior, StockNuevo, Motivo, Usuario)
+		select IdProducto, case when @Stock > Stock then 'Ingreso' else 'Salida' end, abs(@Stock - Stock),
+			Stock, @Stock, N'Ajuste desde mantenimiento', N'Mantenimiento de productos'
+		from Productos
+		where IdProducto = @IdProducto and Activo = 1 and Stock <> @Stock;
+
 		update Productos
 		set
 			Codigo = @Codigo,
@@ -877,6 +928,14 @@ begin
 		from @items i
 		inner join Productos p on p.IdProducto = i.IdProducto;
 
+		insert into MovimientosInventario (IdProducto, Tipo, Cantidad, StockAnterior, StockNuevo, Motivo, Usuario)
+		select p.IdProducto, 'Salida', i.Cantidad, p.Stock, p.Stock - i.Cantidad,
+			N'Venta pedido N° ' + cast(@IdPedido as nvarchar(10)), u.Nombres
+		from @items i
+		inner join Productos p on p.IdProducto = i.IdProducto
+		cross join (select u.Nombres from Clientes c inner join Usuarios u on u.IdUsuario = c.IdUsuario
+			where c.IdCliente = @IdCliente) u;
+
 		update p
 		set p.Stock = p.Stock - i.Cantidad
 		from Productos p
@@ -990,11 +1049,20 @@ begin
 		end
 
 		if @Estado = 'Anulado'
+		begin
+			insert into MovimientosInventario (IdProducto, Tipo, Cantidad, StockAnterior, StockNuevo, Motivo, Usuario)
+			select p.IdProducto, 'Ingreso', d.Cantidad, p.Stock, p.Stock + d.Cantidad,
+				N'Anulacion pedido N° ' + cast(@IdPedido as nvarchar(10)), N'Sistema'
+			from Productos p
+			inner join PedidoDetalle d on d.IdProducto = p.IdProducto
+			where d.IdPedido = @IdPedido;
+
 			update p
 			set p.Stock = p.Stock + d.Cantidad
 			from Productos p
 			inner join PedidoDetalle d on d.IdProducto = p.IdProducto
 			where d.IdPedido = @IdPedido;
+		end
 	commit;
 
 	exec Pedido_Obtener @IdPedido;
@@ -1163,6 +1231,96 @@ begin
 	select IdGarantia, IdPedido, IdProducto, Fecha, Motivo, Estado, Observacion, FechaEvaluacion
 	from Garantias
 	where IdGarantia = @IdGarantia;
+end;
+go
+
+----------------------Procedimientos almacenados: inventario (los usa el servicio gRPC)----------------------------------------
+
+create or alter procedure Inventario_Listar
+	@Texto nvarchar(60) = null,
+	@SoloBajo bit = 0
+as
+begin
+	set nocount on;
+
+	select p.IdProducto, p.Codigo, p.Nombre, c.Nombre as Categoria, m.Nombre as Marca, p.Stock, p.StockMinimo
+	from Productos p
+	inner join Categorias c on c.IdCategoria = p.IdCategoria
+	inner join Marcas m on m.IdMarca = p.IdMarca
+	where p.Activo = 1
+	  and (@Texto is null or p.Nombre like '%' + @Texto + '%' or p.Codigo like '%' + @Texto + '%')
+	  and (@SoloBajo = 0 or p.Stock <= p.StockMinimo)
+	order by p.Nombre;
+end;
+go
+
+create or alter procedure Inventario_Obtener
+	@IdProducto int
+as
+begin
+	set nocount on;
+
+	select p.IdProducto, p.Codigo, p.Nombre, c.Nombre as Categoria, m.Nombre as Marca, p.Stock, p.StockMinimo
+	from Productos p
+	inner join Categorias c on c.IdCategoria = p.IdCategoria
+	inner join Marcas m on m.IdMarca = p.IdMarca
+	where p.IdProducto = @IdProducto and p.Activo = 1;
+end;
+go
+
+create or alter procedure Inventario_Kardex
+	@IdProducto int
+as
+begin
+	set nocount on;
+
+	select IdMovimiento, IdProducto, Fecha, Tipo, Cantidad, StockAnterior, StockNuevo, Motivo, Usuario
+	from MovimientosInventario
+	where IdProducto = @IdProducto
+	order by Fecha desc, IdMovimiento desc;
+end;
+go
+
+-- ingreso por compra o devolucion, salida por merma o ajuste; nunca deja el stock en negativo
+create or alter procedure Inventario_Registrar
+	@IdProducto int,
+	@Tipo nvarchar(7),
+	@Cantidad int,
+	@Motivo nvarchar(150),
+	@Usuario nvarchar(100)
+as
+begin
+	set nocount on;
+	set xact_abort on;
+
+	if not exists(select 1 from Productos where IdProducto = @IdProducto and Activo = 1)
+		throw 50001, N'El producto no existe.', 1;
+
+	begin tran;
+		declare @stock int;
+
+		select @stock = Stock from Productos with (updlock, holdlock) where IdProducto = @IdProducto;
+
+		if @Tipo = 'Salida' and @stock < @Cantidad
+		begin
+			rollback;
+			declare @mensaje nvarchar(200) = N'No hay stock suficiente, quedan ' + cast(@stock as nvarchar(10)) + N'.';
+			throw 50001, @mensaje, 1;
+		end
+
+		declare @nuevo int = case when @Tipo = 'Ingreso' then @stock + @Cantidad else @stock - @Cantidad end;
+
+		update Productos set Stock = @nuevo where IdProducto = @IdProducto;
+
+		insert into MovimientosInventario (IdProducto, Tipo, Cantidad, StockAnterior, StockNuevo, Motivo, Usuario)
+		values (@IdProducto, @Tipo, @Cantidad, @stock, @nuevo, @Motivo, @Usuario);
+
+		declare @IdMovimiento int = scope_identity();
+	commit;
+
+	select IdMovimiento, IdProducto, Fecha, Tipo, Cantidad, StockAnterior, StockNuevo, Motivo, Usuario
+	from MovimientosInventario
+	where IdMovimiento = @IdMovimiento;
 end;
 go
 

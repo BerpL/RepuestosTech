@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+option csharp_namespace = "RepuestosTech.Contracts";
+
+package RepuestosTech;
+
+//Servicio de inventario: stock de cada producto y su kardex de movimientos
+service Inventario {
+	rpc Listar (Filtro) returns (ListaStock);
+	rpc Obtener (Clave) returns (Stock);
+	rpc Kardex (Clave) returns (ListaMovimientos);
+	rpc Registrar (Movimiento) returns (Movimiento);
+}
+
+message Filtro {
+	string texto = 1;
+	bool solo_bajo = 2;
+}
+
+message Clave {
+	int32 id = 1;
+}
+
+message Stock {
+	int32 id_producto = 1;
+	string codigo = 2;
+	string nombre = 3;
+	string categoria = 4;
+	string marca = 5;
+	int32 stock_actual = 6;
+	int32 stock_minimo = 7;
+}
+
+message ListaStock {
+	repeated Stock items = 1;
+}
+
+message Movimiento {
+	int32 id = 1;
+	int32 id_producto = 2;
+	string fecha = 3;
+	string tipo = 4;
+	int32 cantidad = 5;
+	int32 stock_anterior = 6;
+	int32 stock_nuevo = 7;
+	string motivo = 8;
+	string usuario = 9;
+}
+
+message ListaMovimientos {
+	repeated Movimiento items = 1;
+}

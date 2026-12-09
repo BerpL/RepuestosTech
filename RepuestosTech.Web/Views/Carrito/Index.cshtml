@@ -22,7 +22,7 @@ else
             <div class="card border-0 shadow-sm">
                 <div class="card-body p-0">
                     <table class="table align-middle mb-0">
-                        <thead class="table-light"><tr><th>Producto</th><th class="text-end">Precio</th><th style="width:110px">Cantidad</th><th class="text-end">Subtotal</th><th></th></tr></thead>
+                        <thead><tr><th>Producto</th><th class="text-end">Precio</th><th style="width:110px">Cantidad</th><th class="text-end">Subtotal</th><th></th></tr></thead>
                         <tbody>
                             @foreach (var c in Model)
                             {
@@ -57,9 +57,10 @@ else
         </div>
 
         <div class="col-lg-4">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body">
-                    <h2 class="h5">Resumen</h2>
+            <div class="card ficha">
+                <div class="card-body p-4">
+                    <div class="ceja">Tu pedido</div>
+                    <h2 class="h5 mb-0">Resumen</h2>
                     <div class="d-flex justify-content-between fs-4 fw-bold my-3">
                         <span>Total</span>
                         <span id="total">S/ @Model.Sum(c => c.Subtotal).ToString("N2")</span>
@@ -67,7 +68,7 @@ else
                     <form asp-action="Confirmar" method="post">
                         <label class="form-label small">Direccion de envio</label>
                         <textarea name="direccionEnvio" class="form-control mb-3" rows="2" required maxlength="200">@ViewBag.Direccion</textarea>
-                        <button type="submit" class="btn btn-success w-100">Confirmar pedido</button>
+                        <button type="submit" class="btn btn-primary w-100 py-3">Confirmar pedido <i class="bi bi-arrow-right ms-1"></i></button>
                     </form>
                     <p class="small text-muted mt-2 mb-0">El stock se reserva al confirmar. Puedes anular el pedido mientras siga pendiente.</p>
                 </div>
@@ -104,7 +105,7 @@ else
                 caja.dataset.anterior = caja.value;
                 document.getElementById("subtotal-" + caja.dataset.id).textContent = soles(resultado.subtotal);
                 document.getElementById("total").textContent = soles(resultado.total);
-                document.getElementById("contadorCarrito").textContent = resultado.cantidad;
+                actualizarContador(resultado.cantidad);
             });
         });
     </script>
